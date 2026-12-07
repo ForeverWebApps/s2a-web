@@ -1,5 +1,5 @@
 {
-  "hubUrl": "https://noahnininger.github.io/sonic-ports/",
+  "hubUrl": "https://foreverwebapps.github.io/",
   "games": [
     {
       "id": "s1f",
@@ -57,8 +57,8 @@
         ],
         "filesStep": "Tap <b>Choose files…</b>, pick your Sonic 1 Forever .zip, then tap <b>Start</b>. The .exe, .apk and .AppImage files inside are skipped.",
         "credits": "Sonic 1 Forever by Team Forever. Retro Engine by Christian “Taxman” Whitehead. RSDKv4 decompilation by Rubberduckycooly and RMGRich. Sonic the Hedgehog © SEGA.",
-        "repo": "https://github.com/NoahNininger/s1f-web",
-        "repoName": "NoahNininger/s1f-web",
+        "repo": "https://github.com/ForeverWebApps/s1f-web",
+        "repoName": "ForeverWebApps/s1f-web",
         "saves": "Your game files and saves stay on this device, in the app's own storage. Nothing is uploaded or synced. Deleting the home-screen app, or clearing website data in Safari settings, deletes them too, and there's no way to get a save back after that.",
         "updates": "When a new version is published, the app fetches it in the background the next time you open it with a connection, and uses it from the launch after that. Only the app files update (about 1 MB). Your game files and saves are kept, so there's nothing to import again."
       }
@@ -122,8 +122,8 @@
         ],
         "filesStep": "Tap <b>Choose files…</b>, pick the Sonic 2 .apk and the Sonic 2 Absolute ModOnly .zip together, then tap <b>Start</b>.",
         "credits": "Sonic 2 Absolute by Team Forever. Retro Engine by Christian “Taxman” Whitehead. RSDKv4 decompilation by Rubberduckycooly and RMGRich. Sonic the Hedgehog 2 © SEGA.",
-        "repo": "https://github.com/NoahNininger/s2a-web",
-        "repoName": "NoahNininger/s2a-web",
+        "repo": "https://github.com/ForeverWebApps/s2a-web",
+        "repoName": "ForeverWebApps/s2a-web",
         "saves": "Your game files and saves stay on this device, in the app's own storage. Nothing is uploaded or synced. Deleting the home-screen app, or clearing website data in Safari settings, deletes them too, and there's no way to get a save back after that.",
         "updates": "When a new version is published, the app fetches it in the background the next time you open it with a connection, and uses it from the launch after that. Only the app files update (about 1 MB). Your game files and saves are kept, so there's nothing to import again."
       }

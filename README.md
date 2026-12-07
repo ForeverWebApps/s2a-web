@@ -6,10 +6,10 @@ A WebAssembly build of [Team Forever](https://github.com/TeamForeverDev/Sonic2Ab
 **Sonic 2 Absolute 1.2.2**. Add it to your iPhone's home screen and it runs fullscreen like an app, and keeps working offline after the first
 launch. It also runs in any modern desktop browser.
 
-**Play: https://noahnininger.github.io/s2a-web/**
+**Play: https://foreverwebapps.github.io/s2a-web/**
 
 Looking for Sonic 1? **Sonic 1 Forever** has its own repo and site:
-[NoahNininger/s1f-web](https://github.com/NoahNininger/s1f-web), playable at https://noahnininger.github.io/s1f-web/.
+[ForeverWebApps/s1f-web](https://github.com/ForeverWebApps/s1f-web), playable at https://foreverwebapps.github.io/s1f-web/.
 
 > **You need your own game files.** This repository and the website contain only the engine and a
 > launcher page. No SEGA or Team Forever game data is included or hosted. You load a copy you own
@@ -23,7 +23,7 @@ Requires iOS 16.4 or newer.
    - The official **Sonic 2** Android app (`.apk`, package `com.sega.sonic2`). It provides the base game's
      `Data.rsdk.xmf`.
    - **`Sonic2Absolute_1.2.2_ModOnly.zip`** from [Team Forever's release](https://github.com/TeamForeverDev/Sonic2Absolute).
-2. In **Safari**, open https://noahnininger.github.io/s2a-web/.
+2. In **Safari**, open https://foreverwebapps.github.io/s2a-web/.
 3. Tap **Share → Add to Home Screen**, then open the game from the new icon. Use the icon rather than
    the Safari tab: it runs fullscreen and its storage is kept.
 4. Tap **Choose files…**, pick both files, then tap **Start**. Play in landscape.
@@ -67,7 +67,7 @@ web/deploy.sh     # publishes web/dist/s2a-web/ to this repo's gh-pages branch
 handle. For Sonic 2 Absolute, the folder holds `Data.rsdk.xmf` and `mods/`. See
 [`web/README.md`](web/README.md) for how the web build works.
 
-This repo shares its engine code with [s1f-web](https://github.com/NoahNininger/s1f-web). For the
+This repo shares its engine code with [s1f-web](https://github.com/ForeverWebApps/s1f-web). For the
 original build instructions (Windows, Linux, Mac, Android, Switch), see
 [README-decompilation.md](README-decompilation.md).
 

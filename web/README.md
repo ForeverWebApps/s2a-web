@@ -7,8 +7,8 @@ site from its own repo. `games.json` lists them, and `tools/make_pages.py` gener
 
 | Site folder | Repo | URL |
 |---|---|---|
-| `s1f-web` | NoahNininger/s1f-web (branch `web-port`) | https://noahnininger.github.io/s1f-web/ |
-| `s2a-web` | NoahNininger/s2a-web (branch `main`) | https://noahnininger.github.io/s2a-web/ |
+| `s1f-web` | ForeverWebApps/s1f-web (branch `web-port`) | https://foreverwebapps.github.io/s1f-web/ |
+| `s2a-web` | ForeverWebApps/s2a-web (branch `main`) | https://foreverwebapps.github.io/s2a-web/ |
 
 ## Build
 
