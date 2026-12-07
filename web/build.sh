@@ -21,7 +21,7 @@ cp bin/Emscripten/s1fs2a.js bin/Emscripten/s1fs2a.wasm web/launcher.js "$DIST/"
 BUILD_ID="$(date +%Y%m%d%H%M%S)"
 # Port version: major.minor from web/VERSION (bump by hand for big changes), then the number of commits
 # since the fork point, so every committed change gets a new number. "-dev" marks uncommitted changes.
-PORT_VERSION="$(cat web/VERSION).$(git rev-list --count --no-merges fa5cb34..HEAD)"
+PORT_VERSION="$(cat web/VERSION).$(git rev-list --count --no-merges fa5cb34..HEAD -- . ':!README.md')"  # README-only commits don't count, so both game repos share numbers
 git diff --quiet HEAD -- RSDKv4 web/*.html web/*.js web/*.css web/*.json web/tools 2>/dev/null || PORT_VERSION="$PORT_VERSION-dev"
 # One page/manifest/service worker per game in web/games.json (Sonic 1 at the root, others in subfolders)
 python3 -I web/tools/make_pages.py "$ROOT" "$BUILD_ID" "$PORT_VERSION"
