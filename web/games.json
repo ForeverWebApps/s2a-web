@@ -23,7 +23,7 @@
           "Only one player's controls work at a time.",
           "Discord status does nothing."
         ],
-        "downloadNote": "The app is about 0.9 MB to download (1.9 MB once stored) and is saved for offline use the first time it opens. Your game files come from you: a Sonic 1 Forever folder as a .zip is about 45 MB, and takes about 52 MB once imported.",
+        "downloadNote": "The app is about 0.9 MB to download (1.9 MB once stored) and is saved for offline use the first time you open this page or the game. Your game files come from you: a Sonic 1 Forever folder as a .zip is about 45 MB, and takes about 52 MB once imported.",
         "requirements": [
           [
             "iPhone or iPad",
@@ -89,7 +89,7 @@
           "Discord status does nothing.",
           "Hidden Palace's pendulum is missing: its script isn't in Team Forever's 1.2.2 release either."
         ],
-        "downloadNote": "The app is about 0.6 MB to download (1.7 MB once stored) and is saved for offline use the first time it opens. Your game files come from you: the Sonic 2 app (about 47 MB) plus the Sonic 2 Absolute mod zip (about 28 MB). They take about 68 MB once imported.",
+        "downloadNote": "The app is about 0.6 MB to download (1.7 MB once stored) and is saved for offline use the first time you open this page or the game. Your game files come from you: the Sonic 2 app (about 47 MB) plus the Sonic 2 Absolute mod zip (about 28 MB). They take about 68 MB once imported.",
         "requirements": [
           [
             "iPhone or iPad",

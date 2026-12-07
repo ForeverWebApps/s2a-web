@@ -153,5 +153,12 @@
     <p>An unofficial fan port, not affiliated with SEGA or Team Forever. No game data is included or hosted: you use files from your own copy. Source code: <a href="{{REPO_URL}}">{{REPO_NAME}}</a>.</p>
   </div>
 </footer>
+<script>
+  // Start the game's offline cache from this page too (same sw.js and scope as the game). Some browsers,
+  // including older Chrome on Android, only offer to install a site whose service worker is already running.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('Service worker failed:', e); });
+  }
+</script>
 </body>
 </html>
