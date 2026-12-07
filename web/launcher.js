@@ -113,8 +113,11 @@ function refreshFileStatus() {
     { ok: hasGameData(), required: true,
       label: fileExists('Data.rsdk') ? 'Game data (Data.rsdk)' : fileExists('Data.rsdk.xmf') ? 'Game data (Data.rsdk.xmf)' :
              fileExists('Data/Game/GameConfig.bin') ? 'Game data (Data folder)' : 'Game data' },
-    GAME.needsMod ? { ok: hasMods(), required: true, label: GAME.modLabel || 'Mod files' }
-                  : { ok: fileExists('Scripts') || hasMods(), label: hasMods() ? 'Mods folder' : 'Scripts folder' },
+    // Team Forever's files: a Scripts folder (installer output) or a mod (ModOnly zip). Without them the
+    // base data alone would run the plain 2013 game, not the Forever / Absolute edition.
+    { ok: fileExists('Scripts') || hasMods(), required: true,
+      label: (GAME.contentLabel || "Team Forever's files") +
+             (hasMods() ? ' (mod)' : fileExists('Scripts') ? ' (Scripts folder)' : '') },
     { ok: fileExists('settings.ini'), label: 'settings.ini' },
     { ok: fileExists('SData.bin'), label: 'Save file (SData.bin)' },
   ];
@@ -126,7 +129,7 @@ function refreshFileStatus() {
     li.textContent = (r.ok ? '✓ ' : (r.required ? '✗ ' : '– ')) + r.label;
     list.appendChild(li);
   });
-  var ready = rows[0].ok && (!GAME.needsMod || rows[1].ok);
+  var ready = rows[0].ok && rows[1].ok;
   $('startFromSetup').disabled = !ready;
   return ready;
 }
@@ -367,6 +370,7 @@ function onRuntimeReady() {
 
 function showStartScreen() {
   setStatus('');
+  document.querySelectorAll('.port-version').forEach(function (el) { el.textContent = GAME.version ? 'Port v' + GAME.version : ''; });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   if (refreshFileStatus()) showPanel('tapToPlay');
   else showPanel('setup');

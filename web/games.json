@@ -8,9 +8,10 @@
       "shortTitle": "S1 Forever",
       "description": "Sonic 1 Forever",
       "icons": "web",
-      "setupText": "Choose your Sonic 1 Forever folder as a <b>.zip</b> (in the Files app: long-press the folder → Compress), or a Data.rsdk file.",
+      "setupText": "Choose the official <b>Sonic 1</b> app (<b>.apk</b>) and Team Forever's <b>Sonic 1 Forever ModOnly .zip</b> together, or your Sonic 1 Forever folder as a <b>.zip</b> (in the Files app: long-press the folder → Compress).",
       "game": {
-        "storageDir": "/s1f"
+        "storageDir": "/s1f",
+        "contentLabel": "Sonic 1 Forever files"
       },
       "site": "s1f-web",
       "install": {
@@ -22,7 +23,7 @@
           "Only one player's controls work at a time.",
           "Discord status does nothing."
         ],
-        "downloadNote": "The app is about 0.9 MB to download (1.9 MB once stored) and is saved for offline use the first time you open this page or the game. Your game files come from you: a Sonic 1 Forever folder as a .zip is about 45 MB, and takes about 52 MB once imported.",
+        "downloadNote": "The app is about 0.9 MB to download (1.9 MB once stored) and is saved for offline use the first time you open this page or the game. Your game files come from you: the Sonic 1 app (about 35 MB) plus Team Forever's mod zip (about 26 MB), or an installed Sonic 1 Forever folder as a .zip (about 45 MB). They take about 52–60 MB once imported.",
         "requirements": [
           [
             "iPhone or iPad",
@@ -44,18 +45,18 @@
           ],
           [
             "Storage",
-            "About 55 MB free.",
+            "About 65 MB free.",
             "",
             ""
           ],
           [
             "Your own game files",
-            "A Sonic 1 Forever 1.5.2 install from <a href=\"https://github.com/TeamForeverDev/Sonic1Forever\">Team Forever's release</a>, compressed into a .zip: the folder with <code>Data</code> and <code>Scripts</code> in it. In the Files app, long-press the folder and choose Compress.",
+            "Either of these:<br><b>1.</b> The official <b>Sonic 1</b> Android app (<code>.apk</code>, package <code>com.sega.sonic1</code>) from your own copy, plus <code>SonicForever_1.5.2_ModOnly.zip</code> from <a href=\"https://github.com/TeamForeverDev/Sonic1Forever\">Team Forever's release</a>.<br><b>2.</b> A Sonic 1 Forever 1.5.2 install made with Team Forever's installer, compressed into a .zip: the folder with <code>Data</code> and <code>Scripts</code> in it. In the Files app, long-press the folder and choose Compress.",
             "",
             ""
           ]
         ],
-        "filesStep": "Tap <b>Choose files…</b>, pick your Sonic 1 Forever .zip, then tap <b>Start</b>. The .exe, .apk and .AppImage files inside are skipped.",
+        "filesStep": "Tap <b>Choose files…</b> and pick either the Sonic 1 .apk and the Sonic 1 Forever ModOnly .zip together, or your Sonic 1 Forever folder .zip. Then tap <b>Start</b>. The .exe, .apk and .AppImage builds inside Team Forever's zips are skipped.",
         "credits": "Sonic 1 Forever by Team Forever. Retro Engine by Christian “Taxman” Whitehead. RSDKv4 decompilation by Rubberduckycooly and RMGRich. Sonic the Hedgehog © SEGA.",
         "repo": "https://github.com/ForeverWebApps/s1f-web",
         "repoName": "ForeverWebApps/s1f-web",
@@ -70,11 +71,10 @@
       "shortTitle": "S2 Absolute",
       "description": "Sonic 2 Absolute",
       "icons": "web/s2a",
-      "setupText": "Choose two files: the official <b>Sonic 2</b> Android app (<b>.apk</b>) for the base game, and the <b>Sonic 2 Absolute ModOnly .zip</b> from Team Forever. You can pick both at once.",
+      "setupText": "Choose the official <b>Sonic 2</b> app (<b>.apk</b>) and Team Forever's <b>Sonic 2 Absolute ModOnly .zip</b> together, or your Sonic 2 Absolute folder as a <b>.zip</b>.",
       "game": {
         "storageDir": "/s2a",
-        "needsMod": true,
-        "modLabel": "Sonic 2 Absolute mod files"
+        "contentLabel": "Sonic 2 Absolute files"
       },
       "site": "s2a-web",
       "install": {
@@ -115,12 +115,12 @@
           ],
           [
             "Your own game files",
-            "Two files: the official <b>Sonic 2</b> Android app (<code>.apk</code>, package <code>com.sega.sonic2</code>) from your own copy, which provides the base game, and <code>Sonic2Absolute_1.2.2_ModOnly.zip</code> from <a href=\"https://github.com/TeamForeverDev/Sonic2Absolute\">Team Forever's release</a>.",
+            "Either of these:<br><b>1.</b> The official <b>Sonic 2</b> Android app (<code>.apk</code>, package <code>com.sega.sonic2</code>) from your own copy, plus <code>Sonic2Absolute_1.2.2_ModOnly.zip</code> from <a href=\"https://github.com/TeamForeverDev/Sonic2Absolute\">Team Forever's release</a>.<br><b>2.</b> A Sonic 2 Absolute 1.2.2 install made with Team Forever's installer, compressed into a .zip: the folder with <code>Data</code> and <code>Scripts</code> in it.",
             "",
             ""
           ]
         ],
-        "filesStep": "Tap <b>Choose files…</b>, pick the Sonic 2 .apk and the Sonic 2 Absolute ModOnly .zip together, then tap <b>Start</b>.",
+        "filesStep": "Tap <b>Choose files…</b> and pick either the Sonic 2 .apk and the Sonic 2 Absolute ModOnly .zip together, or your Sonic 2 Absolute folder .zip. Then tap <b>Start</b>.",
         "credits": "Sonic 2 Absolute by Team Forever. Retro Engine by Christian “Taxman” Whitehead. RSDKv4 decompilation by Rubberduckycooly and RMGRich. Sonic the Hedgehog 2 © SEGA.",
         "repo": "https://github.com/ForeverWebApps/s2a-web",
         "repoName": "ForeverWebApps/s2a-web",

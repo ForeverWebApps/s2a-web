@@ -44,6 +44,7 @@
   button.secondary { background: #333; }
   button:disabled { opacity: .4; cursor: default; }
   #status { position: fixed; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); text-align: center; color: #888; font-size: 13px; pointer-events: none; }
+  .port-version { color: #666; font-size: 12px; margin: 4px 0 0; }
   #error { color: #f77; white-space: pre-wrap; font-size: 13px; max-width: 40em; }
 </style>
 </head>
@@ -56,6 +57,7 @@
   <ul class="files" id="fileStatus"></ul>
   <button id="pickFiles">Choose files…</button>
   <button id="startFromSetup" disabled>Start</button>
+  <p class="port-version"></p>
   <input type="file" id="fileInput" accept=".zip,.apk,.rsdk,.xmf,.ini,.bin,application/zip,application/vnd.android.package-archive" multiple hidden>
 </div>
 
@@ -63,6 +65,7 @@
   <h1>__TITLE__</h1>
   <button id="play">Play</button>
   <button id="manageFiles" class="secondary">Manage game files</button>
+  <p class="port-version"></p>
 </div>
 
 <div id="failed" class="panel" hidden>

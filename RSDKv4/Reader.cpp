@@ -168,7 +168,10 @@ bool LoadFile(const char *filePath, FileInfo *fileInfo)
             break;
     }
 
-    if (forceUseScripts && !forceFolder) {
+    // Text scripts no active mod provides come from the loose Scripts/ folder. This doesn't depend on
+    // forceUseScripts: scripts are only parsed when running from scripts anyway (e.g. an installer folder
+    // with Scripts/ but no settings.ini has TxtScripts=false and no bytecode, and must still find them).
+    if (!forceFolder) {
         if (std::string(filePathBuf).rfind("Data/Scripts/", 0) == 0 && ends_with(std::string(filePathBuf), "txt")) {
             // is a script, since those dont exist normally, load them from "scripts/"
             forceFolder   = true;
