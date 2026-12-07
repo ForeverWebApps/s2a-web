@@ -130,6 +130,11 @@ function refreshFileStatus() {
     list.appendChild(li);
   });
   var ready = rows[0].ok && rows[1].ok;
+  var dl = $('getModFiles');
+  if (GAME.modDownload) {
+    dl.hidden = rows[1].ok;
+    dl.textContent = 'Get ' + (GAME.contentLabel || "Team Forever's files") + ' (' + Math.round(GAME.modDownload.size / 1048576) + ' MB)';
+  }
   $('startFromSetup').disabled = !ready;
   return ready;
 }
@@ -286,6 +291,41 @@ function importApk(buf, fileName) {
   });
 }
 
+// Team Forever's ModOnly zip, downloaded by the player's browser straight from Team Forever's GitHub
+// (pinned to one commit, checked against a SHA-256). Nothing of theirs is hosted on this site.
+function downloadModFiles() {
+  var d = GAME.modDownload;
+  var btn = $('getModFiles');
+  btn.disabled = true;
+  setStatus('Downloading ' + d.name + ' from Team Forever…');
+  return fetch(d.url, { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var total = d.size, got = 0, chunks = [];
+    var reader = r.body.getReader();
+    function pump() {
+      return reader.read().then(function (x) {
+        if (x.done) return new Blob(chunks).arrayBuffer();
+        chunks.push(x.value);
+        got += x.value.length;
+        if (got > total * 1.05) throw new Error('download is larger than expected');
+        setStatus('Downloading from Team Forever… ' + Math.floor(got * 100 / total) + '%');
+        return pump();
+      });
+    }
+    return pump();
+  }).then(function (buf) {
+    setStatus('Checking the download…');
+    return crypto.subtle.digest('SHA-256', buf).then(function (h) {
+      var hex = Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      if (hex !== d.sha256) throw new Error('the file from Team Forever has changed, so it was not used');
+      return importFiles([new File([buf], d.name)]);
+    });
+  }).then(refreshFileStatus).catch(function (e) {
+    setStatus('Could not get Team Forever\'s files automatically (' + (e.message || e) + '). ' +
+              'Download ' + d.name + ' from Team Forever\'s GitHub and choose it with Choose files… instead.');
+  }).then(function () { btn.disabled = false; });
+}
+
 function importFiles(fileList) {
   var files = Array.prototype.slice.call(fileList);
   var skipped = [];
@@ -317,6 +357,7 @@ function importFiles(fileList) {
 }
 
 $('pickFiles').addEventListener('click', function () { $('fileInput').click(); });
+$('getModFiles').addEventListener('click', downloadModFiles);
 $('fileInput').addEventListener('change', function (e) {
   importFiles(e.target.files).then(refreshFileStatus).catch(fail);
   e.target.value = '';
