@@ -78,7 +78,7 @@ original build instructions (Windows, Linux, Mac, Android, Switch), see
 - **Sonic 2 Absolute and its engine edits:** Team Forever ([TeamForeverDev](https://github.com/TeamForeverDev)), from [ElspethThePict/TeamForever-v4-1.3](https://github.com/ElspethThePict/TeamForever-v4-1.3)
 - **Sonic the Hedgehog 2:** SEGA. Please support the official releases.
 
-The web/iPhone port and Forever 1.5 compatibility layer are by Noah Nininger.
+The web/iPhone port and Forever 1.5 compatibility layer are by ForeverWebApps.
 
 ## License
 
