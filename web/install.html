@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Same manifest and home-screen tags as the game page: "Add to Home Screen" here installs the game,
+     and the installed app opens the game (manifest start_url), not this page. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="{{SHORT_TITLE}}">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="description" content="How to install {{TITLE}} on iPhone, Android or a computer.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="site.css">
+<title>{{TITLE}}</title>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="{{HUB_URL}}"><span aria-hidden="true">←</span> All games</a>
+    <nav aria-label="On this page">
+      <a href="#before">Before you start</a>
+      <a href="#install">Install</a>
+      <a href="#browser">Browser</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="hero-row">
+      <img class="hero-icon" src="icon-512.png" alt="" width="104" height="104">
+      <div>
+        <div class="badges">
+          <span class="badge warn"><span class="dot"></span>Beta</span>
+          <span class="badge">{{VERSION_LABEL}}</span>
+          <span class="badge">Port build {{BUILD_DATE}}</span>
+        </div>
+        <h1>{{TITLE}}</h1>
+      </div>
+    </div>
+    <p class="lead">{{INTRO}}</p>
+    <div class="actions">
+      <a class="btn primary" href="#install">How to install</a>
+      <a class="btn secondary" href="index.html">Play in your browser</a>
+    </div>
+  </div>
+
+  <section id="before">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Before you start</p>
+        <h2>A few things to know</h2>
+        <p>This is an unofficial beta. Here is what works, what doesn't yet, and how your files and saves are handled.</p>
+      </div>
+      <div class="grid">
+        <div class="card note">
+          <h3><span class="icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>It's a beta</h3>
+          <p>{{BETA_NOTE}}</p>
+        </div>
+        <div class="card note">
+          <h3><span class="icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6m0-6 6 6"/></svg></span>Not working yet</h3>
+          <ul>{{LIMITS}}</ul>
+        </div>
+        <div class="card note">
+          <h3><span class="icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>First launch</h3>
+          <p>{{DOWNLOAD_NOTE}}</p>
+        </div>
+        <div class="card note">
+          <h3><span class="icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></span>Your files and saves</h3>
+          <p>{{SAVES_NOTE}}</p>
+        </div>
+        <div class="card note">
+          <h3><span class="icon-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8m0-5v5h-5"/></svg></span>New versions</h3>
+          <p>{{UPDATES_NOTE}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="requirements">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Requirements</p>
+        <h2>What you need</h2>
+      </div>
+      <div class="card">
+        <ul class="reqs">{{REQUIREMENTS}}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How to install</p>
+        <h2>Add it to your home screen</h2>
+        <p>Installed this way, the game opens fullscreen like an app and keeps working offline. Start from this page: installing it opens the game, not these instructions.</p>
+      </div>
+      <div class="platforms">
+        <div class="card">
+          <h3>iPhone and iPad</h3>
+          <ol class="steps">
+            <li><strong>Open this page in Safari</strong><span>These steps are for Safari. On iOS 16.4 or newer, Chrome and Edge also offer Add to Home Screen in their Share menu.</span></li>
+            <li><strong>Tap Share</strong><span>The square with an arrow, at the bottom of the screen (top right on iPad).</span></li>
+            <li><strong>Choose Add to Home Screen</strong><span>Scroll down the list if you don't see it, then tap <b>Add</b>.</span></li>
+            <li><strong>Open {{SHORT_TITLE}} from your home screen</strong><span>Use the new icon, not the Safari tab. It opens the game fullscreen.</span></li>
+            <li><strong>Choose your game files</strong><span>{{FILES_STEP}}</span></li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Android</h3>
+          <ol class="steps">
+            <li><strong>Open this page in Chrome</strong><span>Other browsers may work but haven't been tried.</span></li>
+            <li><strong>Install the app</strong><span>Tap <b>Install</b> if Chrome offers it, or open the three-dot menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</span></li>
+            <li><strong>Open {{SHORT_TITLE}} from your home screen</strong><span>It opens the game fullscreen.</span></li>
+            <li><strong>Choose your game files</strong><span>{{FILES_STEP}}</span></li>
+          </ol>
+          <p class="small muted" style="margin:18px 0 0"><span class="todo">Placeholder: not yet tested on an Android phone.</span></p>
+        </div>
+        <div class="card">
+          <h3>Computer</h3>
+          <ol class="steps">
+            <li><strong>Open this page in Chrome or Edge</strong><span>Or skip installing and use <a href="#browser">Play in your browser</a>.</span></li>
+            <li><strong>Click the install icon</strong><span>It appears at the right end of the address bar. You can also find <b>Install</b> in the three-dot menu.</span></li>
+            <li><strong>Choose your game files</strong><span>{{FILES_STEP}}</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="browser" class="band">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">How to play in a web browser</p>
+        <h2>No install needed</h2>
+        <p class="muted" style="margin:12px 0 0;max-width:36em">Any modern browser with WebAssembly can run it: Chrome, Edge, Firefox or Safari. Your files stay in that browser's storage. On iPhone, Safari and the home-screen app keep separate storage, so files imported in one don't appear in the other.</p>
+      </div>
+      <a class="btn primary" href="index.html">Play {{TITLE}}</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>{{CREDITS}}</p>
+    <p>An unofficial fan port, not affiliated with SEGA or Team Forever. No game data is included or hosted: you use files from your own copy. Source code: <a href="{{REPO_URL}}">{{REPO_NAME}}</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

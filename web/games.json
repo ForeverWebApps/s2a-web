@@ -1,30 +1,134 @@
-[
-  {
-    "id": "s1f",
-    "dir": "",
-    "title": "Sonic 1 Forever",
-    "shortTitle": "S1 Forever",
-    "description": "Sonic 1 Forever",
-    "icons": "web",
-    "setupText": "Choose your Sonic 1 Forever folder as a <b>.zip</b> (in the Files app: long-press the folder → Compress), or a Data.rsdk file.",
-    "game": {
-      "storageDir": "/s1f"
+{
+  "hubUrl": "https://noahnininger.github.io/sonic-ports/",
+  "games": [
+    {
+      "id": "s1f",
+      "dir": "",
+      "title": "Sonic 1 Forever",
+      "shortTitle": "S1 Forever",
+      "description": "Sonic 1 Forever",
+      "icons": "web",
+      "setupText": "Choose your Sonic 1 Forever folder as a <b>.zip</b> (in the Files app: long-press the folder → Compress), or a Data.rsdk file.",
+      "game": {
+        "storageDir": "/s1f"
+      },
+      "site": "s1f-web",
+      "install": {
+        "versionLabel": "Sonic 1 Forever 1.5.2",
+        "intro": "Team Forever's Sonic 1 Forever, running in your browser. Add it to your iPhone's home screen and it opens fullscreen like an app, and keeps working offline after the first launch.",
+        "betaNote": "It runs on iPhone and in desktop Chrome, from the title screen through the menus and into the levels, with touch controls or a keyboard. Most of the game hasn't been played through on this port yet, so expect bugs.",
+        "limits": [
+          "Videos (cutscene movies) are skipped.",
+          "2-player VS over the internet isn't available.",
+          "Only one player's controls work at a time.",
+          "Discord status does nothing."
+        ],
+        "downloadNote": "The app is about 0.9 MB to download (1.9 MB once stored) and is saved for offline use the first time it opens. Your game files come from you: a Sonic 1 Forever folder as a .zip is about 45 MB, and takes about 52 MB once imported.",
+        "requirements": [
+          [
+            "iPhone or iPad",
+            "iOS or iPadOS 16.4 or newer, with Safari.",
+            "ok",
+            "Tested"
+          ],
+          [
+            "Android",
+            "A recent version of Chrome.",
+            "warn",
+            "Not tested yet"
+          ],
+          [
+            "Computer",
+            "A browser with WebAssembly: Chrome, Edge, Firefox or Safari.",
+            "info",
+            "Tested in Chrome"
+          ],
+          [
+            "Storage",
+            "About 55 MB free.",
+            "",
+            ""
+          ],
+          [
+            "Your own game files",
+            "A Sonic 1 Forever 1.5.2 install from <a href=\"https://github.com/TeamForeverDev/Sonic1Forever\">Team Forever's release</a>, compressed into a .zip: the folder with <code>Data</code> and <code>Scripts</code> in it. In the Files app, long-press the folder and choose Compress.",
+            "",
+            ""
+          ]
+        ],
+        "filesStep": "Tap <b>Choose files…</b>, pick your Sonic 1 Forever .zip, then tap <b>Start</b>. The .exe, .apk and .AppImage files inside are skipped.",
+        "credits": "Sonic 1 Forever by Team Forever. Retro Engine by Christian “Taxman” Whitehead. RSDKv4 decompilation by Rubberduckycooly and RMGRich. Sonic the Hedgehog © SEGA.",
+        "repo": "https://github.com/NoahNininger/s1f-web",
+        "repoName": "NoahNininger/s1f-web",
+        "saves": "Your game files and saves stay on this device, in the app's own storage. Nothing is uploaded or synced. Deleting the home-screen app, or clearing website data in Safari settings, deletes them too, and there's no way to get a save back after that.",
+        "updates": "When a new version is published, the app fetches it in the background the next time you open it with a connection, and uses it from the launch after that. Only the app files update (about 1 MB). Your game files and saves are kept, so there's nothing to import again."
+      }
     },
-    "site": "s1f-web"
-  },
-  {
-    "id": "s2a",
-    "dir": "",
-    "title": "Sonic 2 Absolute",
-    "shortTitle": "S2 Absolute",
-    "description": "Sonic 2 Absolute",
-    "icons": "web/s2a",
-    "setupText": "Choose two files: the official <b>Sonic 2</b> Android app (<b>.apk</b>) for the base game, and the <b>Sonic 2 Absolute ModOnly .zip</b> from Team Forever. You can pick both at once.",
-    "game": {
-      "storageDir": "/s2a",
-      "needsMod": true,
-      "modLabel": "Sonic 2 Absolute mod files"
-    },
-    "site": "s2a-web"
-  }
-]
+    {
+      "id": "s2a",
+      "dir": "",
+      "title": "Sonic 2 Absolute",
+      "shortTitle": "S2 Absolute",
+      "description": "Sonic 2 Absolute",
+      "icons": "web/s2a",
+      "setupText": "Choose two files: the official <b>Sonic 2</b> Android app (<b>.apk</b>) for the base game, and the <b>Sonic 2 Absolute ModOnly .zip</b> from Team Forever. You can pick both at once.",
+      "game": {
+        "storageDir": "/s2a",
+        "needsMod": true,
+        "modLabel": "Sonic 2 Absolute mod files"
+      },
+      "site": "s2a-web",
+      "install": {
+        "versionLabel": "Sonic 2 Absolute 1.2.2",
+        "intro": "Team Forever's Sonic 2 Absolute, running in your browser. Add it to your iPhone's home screen and it opens fullscreen like an app, and keeps working offline after the first launch.",
+        "betaNote": "It runs on iPhone and in desktop Chrome, from the title screen through the menus and into Emerald Hill, with touch controls or a keyboard. Most of the game hasn't been played through on this port yet, so expect bugs.",
+        "limits": [
+          "Videos (cutscene movies) are skipped.",
+          "2-player VS over the internet isn't available.",
+          "Only one player's controls work at a time.",
+          "Discord status does nothing.",
+          "Hidden Palace's pendulum is missing: its script isn't in Team Forever's 1.2.2 release either."
+        ],
+        "downloadNote": "The app is about 0.6 MB to download (1.7 MB once stored) and is saved for offline use the first time it opens. Your game files come from you: the Sonic 2 app (about 47 MB) plus the Sonic 2 Absolute mod zip (about 28 MB). They take about 68 MB once imported.",
+        "requirements": [
+          [
+            "iPhone or iPad",
+            "iOS or iPadOS 16.4 or newer, with Safari.",
+            "ok",
+            "Tested"
+          ],
+          [
+            "Android",
+            "A recent version of Chrome.",
+            "warn",
+            "Not tested yet"
+          ],
+          [
+            "Computer",
+            "A browser with WebAssembly: Chrome, Edge, Firefox or Safari.",
+            "info",
+            "Tested in Chrome"
+          ],
+          [
+            "Storage",
+            "About 70 MB free.",
+            "",
+            ""
+          ],
+          [
+            "Your own game files",
+            "Two files: the official <b>Sonic 2</b> Android app (<code>.apk</code>, package <code>com.sega.sonic2</code>) from your own copy, which provides the base game, and <code>Sonic2Absolute_1.2.2_ModOnly.zip</code> from <a href=\"https://github.com/TeamForeverDev/Sonic2Absolute\">Team Forever's release</a>.",
+            "",
+            ""
+          ]
+        ],
+        "filesStep": "Tap <b>Choose files…</b>, pick the Sonic 2 .apk and the Sonic 2 Absolute ModOnly .zip together, then tap <b>Start</b>.",
+        "credits": "Sonic 2 Absolute by Team Forever. Retro Engine by Christian “Taxman” Whitehead. RSDKv4 decompilation by Rubberduckycooly and RMGRich. Sonic the Hedgehog 2 © SEGA.",
+        "repo": "https://github.com/NoahNininger/s2a-web",
+        "repoName": "NoahNininger/s2a-web",
+        "saves": "Your game files and saves stay on this device, in the app's own storage. Nothing is uploaded or synced. Deleting the home-screen app, or clearing website data in Safari settings, deletes them too, and there's no way to get a save back after that.",
+        "updates": "When a new version is published, the app fetches it in the background the next time you open it with a connection, and uses it from the launch after that. Only the app files update (about 1 MB). Your game files and saves are kept, so there's nothing to import again."
+      }
+    }
+  ]
+}

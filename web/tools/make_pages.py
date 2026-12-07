@@ -2,15 +2,40 @@
 """Generates one site per game (web/games.json) into web/dist/<site>/: page, manifest, icons, service
 worker and a copy of the engine. Run by web/build.sh. Usage: make_pages.py <root> <build id>
 Each site is published to the GitHub repo of the same name by web/deploy.sh."""
-import json, os, shutil, sys
+import datetime, html, json, os, shutil, sys
 
 root, build_id = sys.argv[1], sys.argv[2]
 web = os.path.join(root, 'web')
 dist = os.path.join(web, 'dist')
 template = open(os.path.join(web, 'index.html'), encoding='utf-8').read()
+install_template = open(os.path.join(web, 'install.html'), encoding='utf-8').read()
+config = json.load(open(os.path.join(web, 'games.json'), encoding='utf-8'))
+build_date = datetime.datetime.strptime(build_id[:8], '%Y%m%d').strftime('%Y-%m-%d')
+
+
+def render_install(g):
+    i = g['install']
+    reqs = ''
+    for name, detail, tone, label in i['requirements']:
+        badge = f'<span class="badge {tone}">{html.escape(label)}</span>' if label else ''
+        reqs += f'<li><div><strong>{html.escape(name)}</strong><span class="muted">{detail}</span></div>{badge}</li>'
+    values = {
+        'TITLE': g['title'], 'SHORT_TITLE': g['shortTitle'], 'VERSION_LABEL': i['versionLabel'],
+        'BUILD_DATE': build_date, 'INTRO': i['intro'], 'BETA_NOTE': i['betaNote'],
+        'LIMITS': ''.join(f'<li>{x}</li>' for x in i['limits']), 'DOWNLOAD_NOTE': i['downloadNote'],
+        'SAVES_NOTE': i['saves'], 'UPDATES_NOTE': i['updates'], 'REQUIREMENTS': reqs,
+        'FILES_STEP': i['filesStep'], 'CREDITS': i['credits'], 'REPO_URL': i['repo'],
+        'REPO_NAME': i['repoName'], 'HUB_URL': config['hubUrl'],
+    }
+    page = install_template
+    for k, v in values.items():
+        page = page.replace('{{' + k + '}}', v)
+    assert '{{' not in page, 'unfilled placeholder in install.html'
+    return page
+
 sw_template = open(os.path.join(web, 'sw.js'), encoding='utf-8').read()
 
-for g in json.load(open(os.path.join(web, 'games.json'), encoding='utf-8')):
+for g in config['games']:
     site = os.path.join(dist, g['site'])
     out = os.path.join(site, g['dir'])
     os.makedirs(out, exist_ok=True)
@@ -23,6 +48,9 @@ for g in json.load(open(os.path.join(web, 'games.json'), encoding='utf-8')):
             .replace('__SETUP_TEXT__', g['setupText']).replace('__ENGINE_PATH__', engine)
             .replace('__GAME_JSON__', json.dumps(game)))
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page)
+    # Instructions page next to the game, sharing its manifest: installing from it opens the game
+    open(os.path.join(out, 'install.html'), 'w', encoding='utf-8').write(render_install(g))
+    shutil.copy(os.path.join(web, 'site.css'), out)
 
     for n in (180, 192, 512):
         shutil.copy(os.path.join(root, g['icons'], f'icon-{n}.png'), out)
@@ -33,7 +61,7 @@ for g in json.load(open(os.path.join(web, 'games.json'), encoding='utf-8')):
         'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)],
     }, open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8'), indent=2)
 
-    files = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+    files = ['./', 'index.html', 'install.html', 'site.css', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png',
              engine + 'launcher.js', engine + 's1fs2a.js', engine + 's1fs2a.wasm']
     sw = (sw_template.replace('__CACHE_PREFIX__', g['id']).replace('__BUILD_ID__', build_id)
           .replace('__FILES__', json.dumps(files)))
