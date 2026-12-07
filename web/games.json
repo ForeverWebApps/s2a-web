@@ -18,7 +18,6 @@
         "intro": "Team Forever's Sonic 1 Forever, running in your browser. Add it to your iPhone's home screen and it opens fullscreen like an app, and keeps working offline after the first launch.",
         "betaNote": "It runs on iPhone and in desktop Chrome, from the title screen through the menus and into the levels, with touch controls or a keyboard. Most of the game hasn't been played through on this port yet, so expect bugs.",
         "limits": [
-          "Videos (cutscene movies) are skipped.",
           "2-player VS over the internet isn't available.",
           "Only one player's controls work at a time.",
           "Discord status does nothing."
@@ -83,7 +82,6 @@
         "intro": "Team Forever's Sonic 2 Absolute, running in your browser. Add it to your iPhone's home screen and it opens fullscreen like an app, and keeps working offline after the first launch.",
         "betaNote": "It runs on iPhone and in desktop Chrome, from the title screen through the menus and into Emerald Hill, with touch controls or a keyboard. Most of the game hasn't been played through on this port yet, so expect bugs.",
         "limits": [
-          "Videos (cutscene movies) are skipped.",
           "2-player VS over the internet isn't available.",
           "Only one player's controls work at a time.",
           "Discord status does nothing.",

@@ -52,7 +52,7 @@ the Makefile doesn't track flag changes.
 
 ## Known gaps
 
-- Videos (`.ogv`) are skipped. theoraplay needs threads, which need cross-origin-isolation headers.
+- Video playback (`.ogv`) is stubbed out, because theoraplay needs threads, which need cross-origin-isolation headers. Neither Sonic 1 Forever 1.5.2 nor Sonic 2 Absolute 1.2.2 uses video, so this doesn't affect them.
 - 2P VS networking is compiled out, because browsers have no raw sockets.
 - There's no in-app mod manager yet. Only the files listed on the setup screen can be imported.
 

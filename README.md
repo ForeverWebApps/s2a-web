@@ -46,7 +46,6 @@ its games need, reconstructed from how their scripts use them (see
 with it. Behaviour may differ from the official release in places.
 
 Known gaps:
-- Videos are skipped.
 - 2P VS networking is unavailable.
 - Discord status does nothing.
 - Only one input player is supported.
