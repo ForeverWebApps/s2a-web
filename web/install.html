@@ -24,9 +24,10 @@
   <div class="wrap">
     <a class="brand" href="{{HUB_URL}}"><span aria-hidden="true">←</span> All games</a>
     <nav aria-label="On this page">
-      <a href="#before">Before you start</a>
+      <a class="minor" href="#before">Before you start</a>
       <a href="#install">Install</a>
-      <a href="#browser">Browser</a>
+      <a class="minor" href="#browser">Browser</a>
+      <a href="#changes">What's new</a>
     </nav>
   </div>
 </header>
@@ -142,6 +143,17 @@
         <p class="muted" style="margin:12px 0 0;max-width:36em">Any modern browser with WebAssembly can run it: Chrome, Edge, Firefox or Safari. Your files stay in that browser's storage. On iPhone, Safari and the home-screen app keep separate storage, so files imported in one don't appear in the other.</p>
       </div>
       <a class="btn primary" href="index.html">Play {{TITLE}}</a>
+    </div>
+  </section>
+
+  <section id="changes">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What's new</p>
+        <h2>Changes</h2>
+        <p>Your copy updates itself when you open it. You're looking at version {{PORT_VERSION}}.</p>
+      </div>
+      <div class="card">{{CHANGELOG}}</div>
     </div>
   </section>
 </main>

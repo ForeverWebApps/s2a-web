@@ -1,0 +1,87 @@
+{
+  "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
+  "entries": [
+    {
+      "version": "1.0.24",
+      "date": "2026-12-08",
+      "notes": [
+        "Added this list of changes."
+      ]
+    },
+    {
+      "version": "1.0.23",
+      "date": "2026-12-08",
+      "notes": [
+        "Simpler touch controls: one big jump button, mirroring the D-pad. The B and X buttons, which only jumped, are gone.",
+        "A small Y button appears only when it does something: mid-jump with all Chaos Emeralds and 50 rings (Super form), while Super to turn back, and in Time Attack to restart the act."
+      ]
+    },
+    {
+      "version": "1.0.22",
+      "date": "2026-12-08",
+      "notes": [
+        "The game now fills the whole phone screen, keeping clear only of the notch or Dynamic Island at the sides."
+      ]
+    },
+    {
+      "version": "1.0.21",
+      "date": "2026-12-08",
+      "notes": [
+        "Updates install themselves: opening the app switches to the newest version before the game starts."
+      ]
+    },
+    {
+      "version": "1.0.20",
+      "date": "2026-12-08",
+      "notes": [
+        "The game starts on its own once your files are loaded, with no Play button. To change files, tap Change game files at the top while the game opens."
+      ]
+    },
+    {
+      "version": "1.0.18",
+      "date": "2026-12-06",
+      "notes": [
+        "A Get files button downloads Team Forever's files straight from their GitHub, so only the Android app (.apk) has to come from you. This page also links to them directly."
+      ]
+    },
+    {
+      "version": "1.0.16",
+      "date": "2026-12-06",
+      "notes": [
+        "Both games accept either the Android app (.apk) plus Team Forever's ModOnly zip, or an installed game folder as a .zip."
+      ]
+    },
+    {
+      "version": "1.0.11",
+      "date": "2026-12-06",
+      "notes": [
+        "Added this instructions page, with steps for iPhone, Android and computers."
+      ]
+    },
+    {
+      "version": "1.0.7",
+      "date": "2026-12-06",
+      "games": ["s2a"],
+      "notes": [
+        "First release of Sonic 2 Absolute 1.2.2, playable in the browser and from the home screen."
+      ]
+    },
+    {
+      "version": "1.0.6",
+      "date": "2026-12-06",
+      "games": ["s1f"],
+      "notes": [
+        "The spindash charge sound rises in pitch, as in the original.",
+        "Fixed mirror mode carrying over to the title screen."
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "date": "2026-12-06",
+      "games": ["s1f"],
+      "notes": [
+        "First release of Sonic 1 Forever 1.5.2, playable in the browser and from the iPhone home screen."
+      ]
+    }
+  ]
+}

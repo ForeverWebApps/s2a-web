@@ -12,10 +12,31 @@ template = open(os.path.join(web, 'index.html'), encoding='utf-8').read()
 install_template = open(os.path.join(web, 'install.html'), encoding='utf-8').read()
 config = json.load(open(os.path.join(web, 'games.json'), encoding='utf-8'))
 build_date = datetime.datetime.strptime(build_id[:8], '%Y%m%d').strftime('%Y-%m-%d')
+changelog = json.load(open(os.path.join(web, 'changelog.json'), encoding='utf-8'))['entries']
+release = port_version.split('-')[0]
+if port_version != 'dev' and release not in [e['version'] for e in changelog]:
+    print(f'  WARNING: web/changelog.json has no entry for {release}')
+
+CHANGELOG_SHOWN = 4  # newest entries shown open; older ones go under "Older versions"
+
+
+def render_changelog(game_id):
+    entries = [e for e in changelog if game_id in e.get('games', [game_id])]
+    def item(e):
+        date = datetime.datetime.strptime(e['date'], '%Y-%m-%d')
+        notes = ''.join(f'<li>{n}</li>' for n in e['notes'])
+        return (f'<li><div class="change-head"><strong>v{html.escape(e["version"])}</strong>'
+                f'<time datetime="{e["date"]}">{date.day} {date:%b %Y}</time></div><ul>{notes}</ul></li>')
+    out = '<ol class="changes">' + ''.join(item(e) for e in entries[:CHANGELOG_SHOWN]) + '</ol>'
+    if len(entries) > CHANGELOG_SHOWN:
+        out += ('<details class="older"><summary>Older versions</summary><ol class="changes">' +
+                ''.join(item(e) for e in entries[CHANGELOG_SHOWN:]) + '</ol></details>')
+    return out
 
 
 def render_install(g):
     i = g['install']
+    changes = render_changelog(g['id'])
     reqs = ''
     for name, detail, tone, label in i['requirements']:
         badge = f'<span class="badge {tone}">{html.escape(label)}</span>' if label else ''
@@ -26,7 +47,7 @@ def render_install(g):
         'LIMITS': ''.join(f'<li>{x}</li>' for x in i['limits']), 'DOWNLOAD_NOTE': i['downloadNote'],
         'SAVES_NOTE': i['saves'], 'UPDATES_NOTE': i['updates'], 'REQUIREMENTS': reqs,
         'FILES_STEP': i['filesStep'], 'CREDITS': i['credits'], 'REPO_URL': i['repo'],
-        'REPO_NAME': i['repoName'], 'HUB_URL': config['hubUrl'],
+        'REPO_NAME': i['repoName'], 'HUB_URL': config['hubUrl'], 'CHANGELOG': changes,
     }
     page = install_template
     for k, v in values.items():
