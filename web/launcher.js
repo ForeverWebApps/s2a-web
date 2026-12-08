@@ -386,10 +386,28 @@ $('startFromSetup').addEventListener('click', startEngine);
 // ---------------------------------------------------------------------------------------------
 // Engine start
 
-// Start the game as soon as both required files are present, without waiting for a Play tap.
-// index.html?files opens the file manager instead, so files can still be changed.
+// The file screen is opened by reloading this same page with a flag, not by going to another address:
+// iOS keeps the previous page (and its running engine) in memory when navigating to a new URL, and the
+// new page's engine then fails to start, leaving a black screen. index.html?files also still works.
+var openFilesRequested = new URLSearchParams(location.search).has('files');
+try {
+  if (sessionStorage.getItem('openFiles')) openFilesRequested = true;
+  sessionStorage.removeItem('openFiles');
+} catch (e) {}
+
+function openFileManager() {
+  function reload() {
+    try { sessionStorage.setItem('openFiles', '1'); } catch (e) { location.href = '?files'; return; }
+    location.reload();
+  }
+  if (engineStarted) syncToDisk(reload); else reload(); // keep the latest save
+}
+$('changeFiles').addEventListener('click', openFileManager);
+
+// Start the game as soon as both required files are present, without waiting for a Play tap,
+// unless the file screen was asked for.
 function startIfReady() {
-  if (!refreshFileStatus() || new URLSearchParams(location.search).has('files')) return;
+  if (!refreshFileStatus() || openFilesRequested) return;
   startEngine();
   // A home-screen app has no address bar, so offer the file manager for a few seconds after an automatic start
   var link = $('changeFiles');
@@ -531,7 +549,10 @@ function applyUpdateIfAny() {
       if (done) return;
       done = true;
       if (updated) {
-        try { sessionStorage.setItem('updatedAt', String(Date.now())); } catch (e) {}
+        try {
+          sessionStorage.setItem('updatedAt', String(Date.now()));
+          if (openFilesRequested) sessionStorage.setItem('openFiles', '1'); // still open the file screen after updating
+        } catch (e) {}
         setStatus('Updating…');
         location.reload();
       }

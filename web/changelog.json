@@ -2,6 +2,14 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.25",
+      "date": "2026-12-08",
+      "notes": [
+        "Fixed Change game files leading to a black screen on iPhone. It now reopens the app on the file screen.",
+        "The file screen can be scrolled to the top on a phone held sideways."
+      ]
+    },
+    {
       "version": "1.0.24",
       "date": "2026-12-08",
       "notes": [

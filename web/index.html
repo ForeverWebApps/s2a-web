@@ -38,6 +38,11 @@
     overflow-y: auto; touch-action: pan-y;
   }
   .panel[hidden] { display: none; }
+  /* Centre vertically, but when the content is taller than the screen (a phone in landscape) start at the
+     top so all of it can be scrolled to (justify-content: center would cut off the top) */
+  .panel { justify-content: flex-start; }
+  .panel > :first-child { margin-top: auto; }
+  .panel > :last-child { margin-bottom: auto; }
   .panel h1 { margin: 0; font-size: 22px; }
   .panel p { margin: 0; max-width: 34em; color: #aaa; font-size: 14px; }
   .files { list-style: none; margin: 0; padding: 0; text-align: left; font-size: 14px; }
@@ -54,8 +59,8 @@
   .port-version { color: #666; font-size: 12px; margin: 4px 0 0; }
   #changeFiles {
     position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
-    padding: 8px 14px; border-radius: 999px; background: #000a; color: #ddd; font-size: 13px; text-decoration: none;
-    border: 1px solid #fff3; transition: opacity .4s;
+    padding: 8px 14px; border-radius: 999px; background: #000a; color: #ddd; font-size: 13px; font-weight: 400;
+    min-width: 0; border: 1px solid #fff3; transition: opacity .4s;
   }
   #changeFiles[hidden] { display: none; }
   #error { color: #f77; white-space: pre-wrap; font-size: 13px; max-width: 40em; }
@@ -75,13 +80,13 @@
   <input type="file" id="fileInput" accept=".zip,.apk,.rsdk,.xmf,.ini,.bin,application/zip,application/vnd.android.package-archive" multiple hidden>
 </div>
 
-<a id="changeFiles" href="?files" hidden>Change game files</a>
+<button id="changeFiles" type="button" hidden>Change game files</button>
 
 <div id="failed" class="panel" hidden>
   <h1>Something went wrong</h1>
   <div id="error"></div>
   <button onclick="location.reload()">Reload</button>
-  <button class="secondary" onclick="location.href='?files'">Manage game files</button>
+  <button class="secondary" onclick="openFileManager()">Manage game files</button>
 </div>
 
 <div id="status">Loading…</div>
