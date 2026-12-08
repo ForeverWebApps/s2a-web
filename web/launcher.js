@@ -1,5 +1,6 @@
 // Launcher for the WebAssembly build: mounts persistent storage, gets the user's game data
-// into it, sizes the canvas, and starts the engine on a tap (iOS only allows audio after a gesture).
+// into it, sizes the canvas, and starts the engine as soon as the files are there. iOS only allows
+// audio after a gesture, so the sound is switched on by the player's first tap or key press.
 'use strict';
 
 // Per-game settings, set by the page (build.sh generates one page per game from index.html)
@@ -31,7 +32,7 @@ var engineStarted = false;
 function setStatus(text) { $('status').textContent = text || ''; }
 
 function showPanel(id) {
-  ['setup', 'tapToPlay', 'failed'].forEach(function (p) { $(p).hidden = (p !== id); });
+  ['setup', 'failed'].forEach(function (p) { $(p).hidden = (p !== id); });
 }
 
 function fail(message) {
@@ -320,7 +321,7 @@ function downloadModFiles() {
       if (hex !== d.sha256) throw new Error('the file from Team Forever has changed, so it was not used');
       return importFiles([new File([buf], d.name)]);
     });
-  }).then(refreshFileStatus).catch(function (e) {
+  }).then(startIfReady).catch(function (e) {
     setStatus('Could not get Team Forever\'s files automatically (' + (e.message || e) + '). ' +
               'Download ' + d.name + ' from Team Forever\'s GitHub and choose it with Choose files… instead.');
   }).then(function () { btn.disabled = false; });
@@ -359,15 +360,25 @@ function importFiles(fileList) {
 $('pickFiles').addEventListener('click', function () { $('fileInput').click(); });
 $('getModFiles').addEventListener('click', downloadModFiles);
 $('fileInput').addEventListener('change', function (e) {
-  importFiles(e.target.files).then(refreshFileStatus).catch(fail);
+  importFiles(e.target.files).then(startIfReady).catch(fail);
   e.target.value = '';
 });
 $('startFromSetup').addEventListener('click', startEngine);
-$('play').addEventListener('click', startEngine);
-$('manageFiles').addEventListener('click', function () { refreshFileStatus(); showPanel('setup'); });
 
 // ---------------------------------------------------------------------------------------------
 // Engine start
+
+// Start the game as soon as both required files are present, without waiting for a Play tap.
+// index.html?files opens the file manager instead, so files can still be changed.
+function startIfReady() {
+  if (!refreshFileStatus() || new URLSearchParams(location.search).has('files')) return;
+  startEngine();
+  // A home-screen app has no address bar, so offer the file manager for a few seconds after an automatic start
+  var link = $('changeFiles');
+  link.hidden = false;
+  setTimeout(function () { link.style.opacity = '0'; }, 4000);
+  setTimeout(function () { link.hidden = true; }, 4500);
+}
 
 function startEngine() {
   if (engineStarted) return;
@@ -413,8 +424,8 @@ function showStartScreen() {
   setStatus('');
   document.querySelectorAll('.port-version').forEach(function (el) { el.textContent = GAME.version ? 'Port v' + GAME.version : ''; });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  if (refreshFileStatus()) showPanel('tapToPlay');
-  else showPanel('setup');
+  showPanel('setup');
+  startIfReady();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -452,15 +463,22 @@ var Module = {
   },
   s1fOnExit: function () { setStatus('Game closed.'); },
   s1fOnStartFailed: function () {
-    fail('The game data could not be loaded. Re-import your Sonic 1 Forever folder (as a .zip) ' +
-         'using "Manage game files".');
-    $('failed').querySelector('button').textContent = 'Back';
+    fail('The game data could not be loaded. Choose your game files again with "Manage game files".');
   },
 };
 
 // Flush saves when the app is backgrounded or closed (iOS may kill it without warning)
 document.addEventListener('visibilitychange', function () { if (document.hidden && engineStarted) syncToDisk(); });
 window.addEventListener('pagehide', function () { if (engineStarted) syncToDisk(); });
+
+// The game may start before any tap, so its audio starts out suspended. SDL resumes it on touchstart,
+// which iOS doesn't accept as a gesture for audio, so also resume it on the first touchend, click or key.
+['touchend', 'click', 'keydown'].forEach(function (type) {
+  document.addEventListener(type, function () {
+    var ctx = Module.SDL2 && Module.SDL2.audioContext;
+    if (ctx && ctx.state !== 'running') ctx.resume();
+  }, true);
+});
 
 // Stop iOS rubber-banding / pinch zoom while playing
 document.addEventListener('touchmove', function (e) { if (engineStarted) e.preventDefault(); }, { passive: false });

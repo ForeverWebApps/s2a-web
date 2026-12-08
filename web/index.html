@@ -45,6 +45,12 @@
   button:disabled { opacity: .4; cursor: default; }
   #status { position: fixed; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); text-align: center; color: #888; font-size: 13px; pointer-events: none; }
   .port-version { color: #666; font-size: 12px; margin: 4px 0 0; }
+  #changeFiles {
+    position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+    padding: 8px 14px; border-radius: 999px; background: #000a; color: #ddd; font-size: 13px; text-decoration: none;
+    border: 1px solid #fff3; transition: opacity .4s;
+  }
+  #changeFiles[hidden] { display: none; }
   #error { color: #f77; white-space: pre-wrap; font-size: 13px; max-width: 40em; }
 </style>
 </head>
@@ -62,17 +68,13 @@
   <input type="file" id="fileInput" accept=".zip,.apk,.rsdk,.xmf,.ini,.bin,application/zip,application/vnd.android.package-archive" multiple hidden>
 </div>
 
-<div id="tapToPlay" class="panel" hidden>
-  <h1>__TITLE__</h1>
-  <button id="play">Play</button>
-  <button id="manageFiles" class="secondary">Manage game files</button>
-  <p class="port-version"></p>
-</div>
+<a id="changeFiles" href="?files" hidden>Change game files</a>
 
 <div id="failed" class="panel" hidden>
   <h1>Something went wrong</h1>
   <div id="error"></div>
   <button onclick="location.reload()">Reload</button>
+  <button class="secondary" onclick="location.href='?files'">Manage game files</button>
 </div>
 
 <div id="status">Loading…</div>
