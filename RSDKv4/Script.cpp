@@ -4626,6 +4626,10 @@ void ProcessScript(int scriptCodePtr, int jumpTablePtr, byte scriptEvent)
             case FUNC_DRAWSPRITESCREENFX:
                 opcodeSize  = 0;
                 spriteFrame = &scriptFrames[scriptInfo->frameListOffset + scriptEng.operands[0]];
+#if RETRO_PLATFORM == RETRO_WEB
+                if (WebTouch_DrawFrame(entity, scriptEng.operands[0], scriptInfo->spriteSheetID))
+                    break;
+#endif
                 
                 switch (scriptEng.operands[1]) {
 					case 0: //No FX Flags, just draw the sprite
@@ -5065,6 +5069,11 @@ void ProcessScript(int scriptCodePtr, int jumpTablePtr, byte scriptEvent)
             case FUNC_CHECKTOUCHRECT: opcodeSize = 0; scriptEng.checkResult = -1;
 #if !RETRO_USE_ORIGINAL_CODE
                 addDebugHitbox(H_TYPE_FINGER, NULL, scriptEng.operands[0], scriptEng.operands[1], scriptEng.operands[2], scriptEng.operands[3]);
+#endif
+#if RETRO_PLATFORM == RETRO_WEB
+                if (WebTouch_CheckRect(scriptEng.operands[0], scriptEng.operands[1], scriptEng.operands[2], scriptEng.operands[3],
+                                       &scriptEng.checkResult))
+                    break;
 #endif
                 for (int f = 0; f < touches; ++f) {
                     if (touchDown[f] && touchX[f] > scriptEng.operands[0] && touchX[f] < scriptEng.operands[2] && touchY[f] > scriptEng.operands[1]
@@ -5963,3 +5972,45 @@ void ProcessScript(int scriptCodePtr, int jumpTablePtr, byte scriptEvent)
         }
     }
 }
+
+#if RETRO_USE_COMPILER
+// Lookups by name into the compiled scripts, for engine-side features that need to read script state
+// (WebTouch.cpp). Both only see "public" declarations, which stay valid until the next stage load.
+bool GetPublicStaticVariable(const char *name, int *value)
+{
+    for (int v = 0; v < publicStaticVarCount; ++v) {
+        if (StrComp(publicStaticVariables[v].name, name)) {
+            int pos = publicStaticVariables[v].dataPos;
+            if (pos < 0 || pos >= SCRIPTDATA_COUNT)
+                return false;
+            *value = scriptData[pos];
+            return true;
+        }
+    }
+    return false;
+}
+
+// For "public alias saveRAM[N] : name", gives N
+bool GetPublicAliasSaveRAMIndex(const char *name, int *index)
+{
+    for (int a = 0; a < publicAliasCount; ++a) {
+        if (StrComp(publicAliases[a].name, name)) {
+            const char *v = publicAliases[a].value;
+            const char *prefix = "saveRAM[";
+            for (int i = 0; prefix[i]; ++i) {
+                if (v[i] != prefix[i])
+                    return false;
+            }
+            int n = 0, i = 8;
+            if (v[i] < '0' || v[i] > '9')
+                return false;
+            while (v[i] >= '0' && v[i] <= '9') n = n * 10 + (v[i++] - '0');
+            if (v[i] != ']' || n >= SAVEDATA_SIZE)
+                return false;
+            *index = n;
+            return true;
+        }
+    }
+    return false;
+}
+#endif

@@ -345,6 +345,7 @@ extern bool engineDebugMode;
 #include "Scene.hpp"
 #include "Script.hpp"
 #include "ScriptForever.hpp"
+#include "WebTouch.hpp"
 #include "Sprite.hpp"
 #include "Text.hpp"
 #include "Networking.hpp"

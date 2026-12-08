@@ -110,6 +110,7 @@ SOURCES = \
     RSDKv4/Scene3D      \
     RSDKv4/Script       \
     RSDKv4/ScriptForever \
+    RSDKv4/WebTouch \
     RSDKv4/Sprite       \
     RSDKv4/String       \
     RSDKv4/Text         \
