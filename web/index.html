@@ -13,7 +13,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>__TITLE__</title>
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    /* safe-area insets, readable from launcher.js */
+    --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px);
+    --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);
+  }
   html, body {
     margin: 0; height: 100%; background: #000; color: #eee; overflow: hidden;
     font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -22,7 +27,9 @@
   }
   #stage {
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    /* Keep clear of the notch and rounded corners at the sides; use the full height (the game can sit
+       under the home indicator) */
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
   #canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; outline: none; }
   .panel {

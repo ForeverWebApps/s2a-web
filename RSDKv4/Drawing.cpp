@@ -93,9 +93,10 @@ int InitRenderDevice()
 
     SDL_DisplayMode dm;
 #if RETRO_PLATFORM == RETRO_WEB
-    // SDL reports a 0x0 display before the canvas exists; use the browser viewport instead
-    dm.w = EM_ASM_INT({ return window.innerWidth; });
-    dm.h = EM_ASM_INT({ return window.innerHeight; });
+    // SDL reports a 0x0 display before the canvas exists. Use the area the page will show the game in
+    // (the screen minus the notch sides, from launcher.js), so the picture fills it without bars.
+    dm.w = EM_ASM_INT({ return Module.s1fGameArea ? Module.s1fGameArea().w : window.innerWidth; });
+    dm.h = EM_ASM_INT({ return Module.s1fGameArea ? Module.s1fGameArea().h : window.innerHeight; });
 #else
     SDL_GetDesktopDisplayMode(0, &dm);
 #endif

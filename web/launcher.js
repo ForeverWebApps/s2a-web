@@ -69,7 +69,22 @@ function fileExists(name) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Canvas sizing: keep the engine's aspect ratio, fill as much of the screen as possible
+// Canvas sizing. The engine picks its width (240 lines tall, up to 500 wide) from gameArea(), so the
+// picture has the same shape as the space it is shown in, and fitCanvas() then fills that space.
+
+function safeInsets() {
+  var cs = getComputedStyle(document.documentElement);
+  function px(name) { return parseFloat(cs.getPropertyValue(name)) || 0; }
+  return { top: px('--sat'), right: px('--sar'), bottom: px('--sab'), left: px('--sal') };
+}
+
+// The landscape area the game is shown in: the screen minus the notch sides (see #stage in index.html).
+// Started in portrait, the phone will be turned, and the notch inset (top) then becomes a side inset.
+function gameArea() {
+  var w = window.innerWidth, h = window.innerHeight, i = safeInsets();
+  if (w >= h) return { w: Math.max(1, w - i.left - i.right), h: h };
+  return { w: Math.max(1, h - 2 * Math.max(i.top, i.bottom)), h: w };
+}
 
 function fitCanvas() {
   if (!canvas.width || !canvas.height) return;
@@ -77,9 +92,12 @@ function fitCanvas() {
   var cs = getComputedStyle(stage);
   var availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   var availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  var scale = Math.min(availW / canvas.width, availH / canvas.height);
-  canvas.style.width = Math.floor(canvas.width * scale) + 'px';
-  canvas.style.height = Math.floor(canvas.height * scale) + 'px';
+  var sx = availW / canvas.width, sy = availH / canvas.height;
+  // The engine's width is rounded (and capped at 500), so the shapes can differ slightly. Within 5%,
+  // stretch to fill exactly instead of leaving thin bars; otherwise keep the shape (e.g. in portrait).
+  if (Math.abs(sx / sy - 1) > 0.05) sx = sy = Math.min(sx, sy);
+  canvas.style.width = Math.floor(canvas.width * sx) + 'px';
+  canvas.style.height = Math.floor(canvas.height * sy) + 'px';
 }
 
 window.addEventListener('resize', fitCanvas);
@@ -459,8 +477,9 @@ var Module = {
   onRuntimeInitialized: onRuntimeReady,
   onAbort: function (what) { fail('The game crashed: ' + what); },
 
-  // Called from Web.cpp
+  // Called from Web.cpp / Drawing.cpp
   s1fRequestSync: requestSync,
+  s1fGameArea: gameArea,
   s1fSetFullscreen: function (on) {
     var el = document.documentElement;
     try {
