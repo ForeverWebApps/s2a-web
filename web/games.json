@@ -68,7 +68,7 @@
         "repo": "https://github.com/ForeverWebApps/s1f-web",
         "repoName": "ForeverWebApps/s1f-web",
         "saves": "Your game files and saves stay on this device, in the app's own storage. Nothing is uploaded or synced. Deleting the home-screen app, or clearing website data in Safari settings, deletes them too, and there's no way to get a save back after that.",
-        "updates": "When a new version is published, the app fetches it in the background the next time you open it with a connection, and uses it from the launch after that. Only the app files update (about 1 MB). Your game files and saves are kept, so there's nothing to import again."
+        "updates": "Updates install themselves: each time you open the app with a connection, it checks for a new version and switches to it before the game starts. If the app was still open in the background, the update is used the next time you open it. Only the app files update (about 1 MB). Your game files and saves are kept, so there's nothing to import again."
       }
     },
     {
@@ -139,7 +139,7 @@
         "repo": "https://github.com/ForeverWebApps/s2a-web",
         "repoName": "ForeverWebApps/s2a-web",
         "saves": "Your game files and saves stay on this device, in the app's own storage. Nothing is uploaded or synced. Deleting the home-screen app, or clearing website data in Safari settings, deletes them too, and there's no way to get a save back after that.",
-        "updates": "When a new version is published, the app fetches it in the background the next time you open it with a connection, and uses it from the launch after that. Only the app files update (about 1 MB). Your game files and saves are kept, so there's nothing to import again."
+        "updates": "Updates install themselves: each time you open the app with a connection, it checks for a new version and switches to it before the game starts. If the app was still open in the background, the update is used the next time you open it. Only the app files update (about 1 MB). Your game files and saves are kept, so there's nothing to import again."
       }
     }
   ]

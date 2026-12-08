@@ -424,8 +424,15 @@ function showStartScreen() {
   setStatus('');
   document.querySelectorAll('.port-version').forEach(function (el) { el.textContent = GAME.version ? 'Port v' + GAME.version : ''; });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  showPanel('setup');
-  startIfReady();
+  // On launch, pick up a newly deployed version before the game starts, so players never have to
+  // reinstall or relaunch twice. Offline or with no update this only adds a moment.
+  setStatus('Checking for updates…');
+  applyUpdateIfAny().then(function (updating) {
+    if (updating) return; // the page reloads into the new version
+    setStatus('');
+    showPanel('setup');
+    startIfReady();
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -484,9 +491,52 @@ window.addEventListener('pagehide', function () { if (engineStarted) syncToDisk(
 document.addEventListener('touchmove', function (e) { if (engineStarted) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('Service worker failed:', e); });
+// ---------------------------------------------------------------------------------------------
+// Updates. Every deploy gets a new build ID in sw.js, which makes the browser install a new service
+// worker; sw.js activates it straight away (skipWaiting + clients.claim), which fires controllerchange here.
+
+var hadController = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
+var swRegistration = ('serviceWorker' in navigator && location.protocol !== 'file:') ?
+  navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('Service worker failed:', e); return null; }) :
+  Promise.resolve(null);
+
+// Resolves true if a new version took over and the page is reloading into it, false otherwise.
+function applyUpdateIfAny() {
+  // First visit: the service worker is only now being installed, so this page is already the newest version
+  if (!hadController) return Promise.resolve(false);
+  // Don't loop if a reload just happened (e.g. a deploy landed twice in a row)
+  try { if (Date.now() - Number(sessionStorage.getItem('updatedAt') || 0) < 15000) return Promise.resolve(false); } catch (e) {}
+  return new Promise(function (resolve) {
+    var done = false;
+    function finish(updated) {
+      if (done) return;
+      done = true;
+      if (updated) {
+        try { sessionStorage.setItem('updatedAt', String(Date.now())); } catch (e) {}
+        setStatus('Updating…');
+        location.reload();
+      }
+      resolve(updated);
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () { finish(true); });
+    var timer = setTimeout(function () { finish(false); }, 4000); // slow network: play now, update next time
+    swRegistration.then(function (reg) { return reg && reg.update().then(function () { return reg; }); }).then(function (reg) {
+      var incoming = reg && (reg.installing || reg.waiting);
+      if (!incoming) { finish(false); return; }
+      // An update is downloading (about 1.5 MB): allow it longer, then give up and play the current version
+      clearTimeout(timer);
+      setStatus('Updating…');
+      setTimeout(function () { finish(false); }, 20000);
+      incoming.addEventListener('statechange', function () { if (incoming.state === 'redundant') finish(false); });
+    }).catch(function () { finish(false); }); // offline
+  });
 }
+
+// iOS keeps home-screen apps in memory, so also look for updates when the app comes back to the front.
+// A new version found here is downloaded now and used from the next launch (never mid-game).
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden) swRegistration.then(function (reg) { if (reg) reg.update().catch(function () {}); });
+});
 
 window.addEventListener('error', function (e) { if (!engineStarted) fail(e.message); });
 
