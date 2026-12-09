@@ -32,7 +32,7 @@ var engineStarted = false;
 function setStatus(text) { $('status').textContent = text || ''; }
 
 function showPanel(id) {
-  ['setup', 'failed'].forEach(function (p) { $(p).hidden = (p !== id); });
+  ['setup', 'failed', 'closed'].forEach(function (p) { $(p).hidden = (p !== id); });
 }
 
 function fail(message) {
@@ -505,7 +505,23 @@ var Module = {
       else if (!on && document.fullscreenElement) document.exitFullscreen();
     } catch (e) { /* not allowed without a gesture, or unsupported (iPhone) */ }
   },
-  s1fOnExit: function () { setStatus('Game closed.'); },
+  // Exit on the main menu: save, then close the tab or app. Browsers only let a page close itself in
+  // some cases (not an iPhone home screen app, nor a tab with history), so otherwise say how to close it.
+  s1fOnExit: function () {
+    setStatus('');
+    $('changeFiles').hidden = true;
+    clearTimeout(syncTimer);
+    syncToDisk(function () {
+      try { window.close(); } catch (e) {}
+      setTimeout(function () {
+        var app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+        $('closedHint').textContent = app
+          ? 'Your progress is saved. Swipe up from the bottom of the screen to close the app.'
+          : 'Your progress is saved. You can close this tab.';
+        showPanel('closed');
+      }, 300);
+    });
+  },
   s1fOnStartFailed: function () {
     fail('The game data could not be loaded. Choose your game files again with "Manage game files".');
   },

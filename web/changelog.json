@@ -2,6 +2,13 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.26",
+      "date": "2026-12-09",
+      "notes": [
+        "Exit on the main menu now saves and closes the tab or app where the browser allows it. Otherwise, including on iPhone, it shows how to close it, with a Play again button."
+      ]
+    },
+    {
       "version": "1.0.25",
       "date": "2026-12-08",
       "notes": [
