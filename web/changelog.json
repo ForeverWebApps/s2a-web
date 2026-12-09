@@ -2,6 +2,13 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.27",
+      "date": "2026-12-09",
+      "notes": [
+        "Playing in a browser tab now switches to fullscreen on your first tap or key press in the game. Press Esc to leave it; it won't switch back until you reload. iPhone Safari has no fullscreen for web pages, so add the game to your Home Screen instead."
+      ]
+    },
+    {
       "version": "1.0.26",
       "date": "2026-12-09",
       "notes": [

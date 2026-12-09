@@ -381,7 +381,7 @@ $('fileInput').addEventListener('change', function (e) {
   importFiles(e.target.files).then(startIfReady).catch(fail);
   e.target.value = '';
 });
-$('startFromSetup').addEventListener('click', startEngine);
+$('startFromSetup').addEventListener('click', function () { enterFullscreenOnce(); startEngine(); });
 
 // ---------------------------------------------------------------------------------------------
 // Engine start
@@ -534,11 +534,28 @@ window.addEventListener('pagehide', function () { if (engineStarted) syncToDisk(
 // The game may start before any tap, so its audio starts out suspended. SDL resumes it on touchstart,
 // which iOS doesn't accept as a gesture for audio, so also resume it on the first touchend, click or key.
 ['touchend', 'click', 'keydown'].forEach(function (type) {
-  document.addEventListener(type, function () {
+  document.addEventListener(type, function (e) {
     var ctx = Module.SDL2 && Module.SDL2.audioContext;
     if (ctx && ctx.state !== 'running') ctx.resume();
+    if (engineStarted && !(e.target && e.target.closest && e.target.closest('button'))) enterFullscreenOnce();
   }, true);
 });
+
+// In a browser tab, go fullscreen on the first tap or key press in the game (browsers only allow it
+// from a gesture, and the game may start on its own). Only once, so leaving fullscreen (Esc) sticks.
+// Home screen apps are already fullscreen; iPhone Safari has no fullscreen for pages, so nothing happens there.
+var fullscreenTried = false;
+function enterFullscreenOnce() {
+  if (fullscreenTried) return;
+  fullscreenTried = true;
+  if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) return;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  var el = document.documentElement;
+  try {
+    if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } catch (e) {}
+}
 
 // Stop iOS rubber-banding / pinch zoom while playing
 document.addEventListener('touchmove', function (e) { if (engineStarted) e.preventDefault(); }, { passive: false });
