@@ -127,6 +127,14 @@ function hasMods() {
   });
 }
 
+// Team Forever's own mod (from a ModOnly zip). Mods the player added don't count as the game's files.
+function hasBaseMod() {
+  if (!GAME.baseMod) return hasMods();
+  return fileExists('mods') && FS.readdir(GAME_DIR + '/mods').some(function (f) {
+    return f.toLowerCase() === GAME.baseMod.toLowerCase() && fileExists('mods/' + f + '/mod.ini');
+  });
+}
+
 function refreshFileStatus() {
   var rows = [
     { ok: hasGameData(), required: true,
@@ -134,9 +142,9 @@ function refreshFileStatus() {
              fileExists('Data/Game/GameConfig.bin') ? 'Game data (Data folder)' : 'Game data' },
     // Team Forever's files: a Scripts folder (installer output) or a mod (ModOnly zip). Without them the
     // base data alone would run the plain 2013 game, not the Forever / Absolute edition.
-    { ok: fileExists('Scripts') || hasMods(), required: true,
+    { ok: fileExists('Scripts') || hasBaseMod(), required: true,
       label: (GAME.contentLabel || "Team Forever's files") +
-             (hasMods() ? ' (mod)' : fileExists('Scripts') ? ' (Scripts folder)' : '') },
+             (hasBaseMod() ? ' (mod)' : fileExists('Scripts') ? ' (Scripts folder)' : '') },
     { ok: fileExists('settings.ini'), label: 'settings.ini' },
     { ok: fileExists('SData.bin'), label: 'Save file (SData.bin)' },
   ];
@@ -155,6 +163,8 @@ function refreshFileStatus() {
     dl.textContent = 'Get ' + (GAME.contentLabel || "Team Forever's files") + ' (' + Math.round(GAME.modDownload.size / 1048576) + ' MB)';
   }
   $('startFromSetup').disabled = !ready;
+  refreshSaveTools();
+  refreshModList();
   return ready;
 }
 
@@ -358,7 +368,7 @@ function importFiles(fileList) {
       setStatus('Reading ' + file.name + '…');
       return file.arrayBuffer().then(function (buf) {
         if (isApk) return importApk(buf, file.name);
-        if (isZip) return importZip(buf);
+        if (isZip) return isSingleModZip(buf) ? installModZip(buf, file.name) : importZip(buf);
         FS.writeFile(GAME_DIR + '/' + target, new Uint8Array(buf));
       });
     });
@@ -374,6 +384,240 @@ function importFiles(fileList) {
     });
   });
 }
+
+// ---------------------------------------------------------------------------------------------
+// Save file: export / import SData.bin, the same file the PC and Android versions use
+
+var SAVE_SIZE = 32768; // 8192 little-endian ints (saveRAM)
+
+function refreshSaveTools() {
+  $('saveTools').hidden = !hasGameData();
+  $('exportSave').disabled = !fileExists('SData.bin');
+}
+
+function exportSave() {
+  var data = FS.readFile(GAME_DIR + '/SData.bin');
+  var file = new File([data], 'SData.bin', { type: 'application/octet-stream' });
+  // Phones: the share sheet (Save to Files, AirDrop, Drive…). Computers: a normal download.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: (GAME.title || document.title) + ' save' }).catch(function () {});
+    return;
+  }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = 'SData.bin';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+function importSave(file) {
+  if (!file) return;
+  if (file.size !== SAVE_SIZE) {
+    setStatus(file.name + ' is not a save file (SData.bin is exactly 32 KB).');
+    return;
+  }
+  if (fileExists('SData.bin') && !confirm('Replace the save on this device with ' + file.name + '? Your current progress will be lost.')) return;
+  file.arrayBuffer().then(function (buf) {
+    FS.writeFile(GAME_DIR + '/SData.bin', new Uint8Array(buf));
+    syncToDisk(function (err) {
+      setStatus(err ? 'Could not save to device storage.' : 'Save imported.');
+      refreshFileStatus();
+    });
+  }).catch(fail);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Mods. The engine loads every folder in mods/ that has a mod.ini, and mods/modconfig.ini lists which are
+// switched on, in priority order (the first mod with a file wins). The game's own Team Forever mod
+// (GAME.baseMod) is always kept on.
+
+var MODS_DIR = GAME_DIR + '/mods';
+
+function readModConfig() {
+  var list = [], p = MODS_DIR + '/modconfig.ini';
+  if (!FS.analyzePath(p).exists) return list;
+  var inMods = false;
+  FS.readFile(p, { encoding: 'utf8' }).split(/\r?\n/).forEach(function (line) {
+    line = line.trim();
+    if (/^\[.*\]$/.test(line)) { inMods = line.toLowerCase() === '[mods]'; return; }
+    var i = line.indexOf('=');
+    if (inMods && i > 0) list.push({ folder: line.slice(0, i).trim(), active: /^true$/i.test(line.slice(i + 1).trim()) });
+  });
+  return list;
+}
+
+function writeModConfig(list) {
+  mkdirs(MODS_DIR);
+  FS.writeFile(MODS_DIR + '/modconfig.ini', '\r\n[mods]\r\n' + list.map(function (m) {
+    return m.folder + '=' + (m.active ? 'true' : 'false') + '\r\n';
+  }).join(''));
+}
+
+function modInfo(folder) {
+  var info = { folder: folder, name: folder, version: '', author: '' };
+  var p = MODS_DIR + '/' + folder + '/mod.ini';
+  if (!FS.analyzePath(p).exists) return null;
+  FS.readFile(p, { encoding: 'utf8' }).split(/\r?\n/).forEach(function (line) {
+    var m = /^\s*(Name|Version|Author)\s*=\s*(.*?)\s*$/i.exec(line);
+    if (m && m[2]) info[m[1].toLowerCase()] = m[2];
+  });
+  return info;
+}
+
+// Installed mods in the order the engine uses: modconfig.ini's list, with folders it doesn't list
+// in front (switched off), as the engine does
+function listMods() {
+  if (!fileExists('mods')) return [];
+  var config = readModConfig().filter(function (m) { return modInfo(m.folder); });
+  var known = config.map(function (m) { return m.folder; });
+  FS.readdir(MODS_DIR).forEach(function (f) {
+    if (f === '.' || f === '..' || known.indexOf(f) >= 0) return;
+    if (FS.isDir(FS.stat(MODS_DIR + '/' + f).mode) && modInfo(f)) config.unshift({ folder: f, active: false });
+  });
+  return config;
+}
+
+function isBaseMod(folder) { return !!GAME.baseMod && folder.toLowerCase() === GAME.baseMod.toLowerCase(); }
+
+function refreshModList() {
+  var mods = listMods();
+  $('modTools').hidden = !hasGameData() && !mods.length;
+  var ul = $('modList');
+  ul.innerHTML = '';
+  mods.forEach(function (m) {
+    var info = modInfo(m.folder);
+    var li = document.createElement('li');
+    var label = document.createElement('label');
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = m.active || isBaseMod(m.folder);
+    box.disabled = isBaseMod(m.folder);
+    box.addEventListener('change', function () { setModActive(m.folder, box.checked); });
+    var text = document.createElement('span');
+    text.textContent = info.name + (info.version ? ' ' + info.version : '');
+    var sub = document.createElement('small');
+    sub.textContent = isBaseMod(m.folder) ? 'Required' : (info.author ? 'by ' + info.author : '');
+    label.appendChild(box); label.appendChild(text); label.appendChild(sub);
+    li.appendChild(label);
+    if (!isBaseMod(m.folder)) {
+      var rm = document.createElement('button');
+      rm.type = 'button'; rm.className = 'remove'; rm.textContent = 'Remove';
+      rm.addEventListener('click', function () { removeMod(m.folder, info.name); });
+      li.appendChild(rm);
+    }
+    ul.appendChild(li);
+  });
+  $('modsEmpty').hidden = mods.some(function (m) { return !isBaseMod(m.folder); });
+}
+
+function saveModsAndRefresh(message) {
+  syncToDisk(function (err) {
+    setStatus(err ? 'Could not save to device storage.' : message);
+    refreshFileStatus();
+  });
+}
+
+function setModActive(folder, active) {
+  var list = listMods();
+  list.forEach(function (m) { if (m.folder === folder) m.active = active; });
+  writeModConfig(list);
+  saveModsAndRefresh('');
+}
+
+function rmrf(path) {
+  if (FS.isDir(FS.stat(path).mode)) {
+    FS.readdir(path).forEach(function (f) { if (f !== '.' && f !== '..') rmrf(path + '/' + f); });
+    FS.rmdir(path);
+  } else {
+    FS.unlink(path);
+  }
+}
+
+function removeMod(folder, name) {
+  if (!confirm('Remove ' + name + ' from this device?')) return;
+  rmrf(MODS_DIR + '/' + folder);
+  writeModConfig(listMods().filter(function (m) { return m.folder !== folder; }));
+  saveModsAndRefresh(name + ' removed.');
+}
+
+// A zip holding one mod: a mod.ini that isn't inside a mods/ folder (a game or "ModOnly" zip has mods/X/mod.ini)
+function findModIni(entries) {
+  var best = null;
+  entries.forEach(function (e) {
+    if (!/(^|\/)mod\.ini$/i.test(e.name) || /(^|\/)mods\//i.test(e.name) || /(^|\/)__MACOSX\//.test(e.name)) return;
+    if (!best || e.name.split('/').length < best.name.split('/').length) best = e;
+  });
+  return best;
+}
+
+function isSingleModZip(buf) { return !!findModIni(readZipEntries(buf)); }
+
+function installModZip(buf, fileName) {
+  var entries = readZipEntries(buf).filter(function (e) {
+    return !/\/$/.test(e.name) && !/(^|\/)(__MACOSX|\.DS_Store)/.test(e.name);
+  });
+  var ini = findModIni(entries);
+  var prefix = ini.name.slice(0, ini.name.length - 'mod.ini'.length);
+  // The mod's folder name: the folder holding mod.ini, or the zip's name when mod.ini is at the top
+  var folder = prefix ? prefix.replace(/\/$/, '').split('/').pop() : fileName.replace(/\.zip$/i, '');
+  folder = folder.replace(/[\x00-\x1f\/\\:=\[\]]/g, '').trim();
+  if (!folder || folder === '.' || folder === '..') folder = 'Mod';
+  if (isBaseMod(folder)) throw new Error(fileName + ' is ' + GAME.baseMod + ' itself. Use Choose files… to replace the game\'s files.');
+
+  var unsafe = 0, total = 0;
+  var wanted = entries.filter(function (e) {
+    if (e.name.indexOf(prefix) !== 0) return false;
+    e.rel = safeRelativePath(e.name.slice(prefix.length));
+    if (e.rel === null) { unsafe++; return false; }
+    if (e.size > ZIP_MAX_FILE) throw new Error('A file in the .zip is too large: ' + e.name);
+    total += e.size;
+    return true;
+  });
+  if (unsafe) console.warn('Skipped ' + unsafe + ' .zip entries with unsafe paths');
+  if (total > ZIP_MAX_TOTAL) throw new Error('The .zip is too large to import (over 1GB unpacked).');
+
+  var dir = MODS_DIR + '/' + folder;
+  if (FS.analyzePath(dir).exists) rmrf(dir); // reinstalling or updating a mod replaces it
+  var done = 0, chain = Promise.resolve();
+  wanted.forEach(function (e) {
+    chain = chain.then(function () {
+      return readZipEntryData(buf, e).then(function (data) {
+        var path = dir + '/' + e.rel;
+        mkdirs(path.slice(0, path.lastIndexOf('/')));
+        FS.writeFile(path, data);
+        if (++done % 25 === 0 || done === wanted.length) setStatus('Installing mod… ' + done + ' / ' + wanted.length);
+      });
+    });
+  });
+  return chain.then(function () {
+    // New mods go first (highest priority) and are switched on
+    var list = listMods().filter(function (m) { return m.folder !== folder; });
+    list.unshift({ folder: folder, active: true });
+    writeModConfig(list);
+  });
+}
+
+$('exportSave').addEventListener('click', exportSave);
+$('importSave').addEventListener('click', function () { $('saveInput').click(); });
+$('saveInput').addEventListener('change', function (e) { importSave(e.target.files[0]); e.target.value = ''; });
+$('addMod').addEventListener('click', function () { $('modInput').click(); });
+$('modInput').addEventListener('change', function (e) {
+  var files = Array.prototype.filter.call(e.target.files, function (f) { return /\.zip$/i.test(f.name); });
+  e.target.value = '';
+  var chain = Promise.resolve();
+  files.forEach(function (f) {
+    chain = chain.then(function () {
+      setStatus('Reading ' + f.name + '…');
+      return f.arrayBuffer().then(function (buf) {
+        if (!isSingleModZip(buf)) throw new Error(f.name + ' is not a mod (no mod.ini inside).');
+        return installModZip(buf, f.name);
+      });
+    });
+  });
+  chain.then(function () { saveModsAndRefresh(files.length ? 'Mod installed. It will load when the game starts.' : ''); })
+       .catch(function (err) { setStatus(String(err.message || err)); refreshFileStatus(); });
+});
 
 $('pickFiles').addEventListener('click', function () { $('fileInput').click(); });
 $('getModFiles').addEventListener('click', downloadModFiles);

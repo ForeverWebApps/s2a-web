@@ -18,7 +18,8 @@
           "sha256": "8db63c11bfb12cf465dd477735eca0137ffdc03c5618b64b2cc164cb6b157f79",
           "size": 26789895,
           "source": "https://github.com/TeamForeverDev/Sonic1Forever"
-        }
+        },
+        "baseMod": "Sonic Forever"
       },
       "site": "s1f-web",
       "install": {
@@ -88,7 +89,8 @@
           "sha256": "76bcc6822acf6068725c4aa802b036e0129954afc4f8039aa6f056eb19cc57af",
           "size": 28963708,
           "source": "https://github.com/TeamForeverDev/Sonic2Absolute"
-        }
+        },
+        "baseMod": "Sonic 2 Absolute"
       },
       "site": "s2a-web",
       "install": {

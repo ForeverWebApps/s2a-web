@@ -2,6 +2,14 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.29",
+      "date": "2026-12-23",
+      "notes": [
+        "Mods: add a mod as a .zip from the file screen, then switch it on or off or remove it. The newest mod takes priority. To reach the file screen, tap Change game files at the top while the game opens.",
+        "Saves: export your save (SData.bin) to move it to another device, or import one from another device or from the PC or Android version."
+      ]
+    },
+    {
       "version": "1.0.28",
       "date": "2026-12-23",
       "games": ["s2a"],
