@@ -90,7 +90,22 @@
           "size": 28963708,
           "source": "https://github.com/TeamForeverDev/Sonic2Absolute"
         },
-        "baseMod": "Sonic 2 Absolute"
+        "baseMod": "Sonic 2 Absolute",
+        "extraFiles": [
+          {
+            "why": "Team Forever's Sonic 2 Absolute 1.2.2 is missing Hidden Palace's swinging spike balls (Act 1 places 6). This is Sonic 2 (2013)'s script from the RSDKv4 script decompilation, adapted to Sonic 2 Absolute: its per-frame event name, hurt function and hitbox constant.",
+            "path": "Data/Scripts/HPZ/Pendulum.txt",
+            "url": "https://raw.githubusercontent.com/RSDKModding/RSDKv4-Script-Decompilation/726da842cfc4bcc36b3ad55436f2d925deff8fe9/Sonic%202/Scripts/HPZ/Pendulum.txt",
+            "sha256": "b9f0b6a9adf689e68328d6d1db05c9b1d21b6f508a71033bdbff32c057001985",
+            "size": 9778,
+            "source": "https://github.com/RSDKModding/RSDKv4-Script-Decompilation",
+            "replace": [
+              ["event ObjectUpdate", "event ObjectMain"],
+              ["CallFunction(Player_Hit)", "CallFunction(PlayerObject_Hit)"],
+              ["currentPlayer, C_BOX, C_BOX, C_BOX, C_BOX)", "currentPlayer, HITBOX_AUTO, HITBOX_AUTO, HITBOX_AUTO, HITBOX_AUTO)"]
+            ]
+          }
+        ]
       },
       "site": "s2a-web",
       "install": {

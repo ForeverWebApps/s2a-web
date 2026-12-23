@@ -2,6 +2,14 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.34",
+      "date": "2026-12-23",
+      "games": ["s2a"],
+      "notes": [
+        "Hidden Palace Act 1's swinging spike balls are back. Team Forever's release is missing their script, so the game now downloads it once from the public Sonic 2 script decompilation (RSDKModding), adapted for Sonic 2 Absolute."
+      ]
+    },
+    {
       "version": "1.0.33",
       "date": "2026-12-23",
       "notes": [

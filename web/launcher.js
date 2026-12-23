@@ -127,6 +127,16 @@ function hasMods() {
   });
 }
 
+// The folder name of Team Forever's own mod, as stored (case may differ from GAME.baseMod), or null
+function baseModFolder() {
+  if (!GAME.baseMod || !fileExists('mods')) return null;
+  var found = null;
+  FS.readdir(GAME_DIR + '/mods').forEach(function (f) {
+    if (f.toLowerCase() === GAME.baseMod.toLowerCase() && fileExists('mods/' + f + '/mod.ini')) found = f;
+  });
+  return found;
+}
+
 // Team Forever's own mod (from a ModOnly zip). Mods the player added don't count as the game's files.
 function hasBaseMod() {
   if (!GAME.baseMod) return hasMods();
@@ -659,13 +669,72 @@ $('modInput').addEventListener('change', function (e) {
        .catch(function (err) { setStatus(String(err.message || err)); refreshFileStatus(); });
 });
 
+// ---------------------------------------------------------------------------------------------
+// Files missing from Team Forever's release (games.json game.extraFiles). Like the "Get files" download,
+// the player's browser fetches each from its public source, pinned to one version and checked against a
+// SHA-256, applies the listed exact text replacements, and adds it to the player's own copy of the game.
+// Skipped when the file is already there (e.g. a future release includes it), and retried next launch if
+// the device is offline.
+
+function extraFileTarget(f) {
+  var mod = baseModFolder();
+  if (mod) return 'mods/' + mod + '/' + f.path;
+  if (fileExists('Scripts') && /^Data\/Scripts\//.test(f.path)) return f.path.replace(/^Data\//, ''); // installer folder
+  return null;
+}
+
+function fetchWithTimeout(url, ms) {
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : 0;
+  return fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+}
+
+function addExtraFiles() {
+  var wanted = (GAME.extraFiles || []).filter(function (f) {
+    var t = extraFileTarget(f);
+    return t && !fileExists(t);
+  });
+  if (!wanted.length) return Promise.resolve();
+  var added = 0;
+  var chain = Promise.resolve();
+  wanted.forEach(function (f) {
+    chain = chain.then(function () {
+      setStatus('Adding a file missing from ' + (GAME.contentLabel || "Team Forever's files") + '…');
+      return fetchWithTimeout(f.url, 8000).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        if (buf.byteLength !== f.size) throw new Error('unexpected size');
+        return crypto.subtle.digest('SHA-256', buf).then(function (h) {
+          var hex = Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+          if (hex !== f.sha256) throw new Error('the file has changed, so it was not used');
+          var text = new TextDecoder().decode(buf);
+          (f.replace || []).forEach(function (pair) {
+            if (text.split(pair[0]).length !== 2) throw new Error('unexpected contents');
+            text = text.replace(pair[0], pair[1]);
+          });
+          var path = GAME_DIR + '/' + extraFileTarget(f);
+          mkdirs(path.slice(0, path.lastIndexOf('/')));
+          FS.writeFile(path, text);
+          added++;
+        });
+      }).catch(function (e) { console.warn('Could not add ' + f.path + ': ' + (e.message || e)); });
+    });
+  });
+  return chain.then(function () {
+    setStatus('');
+    if (added) return new Promise(function (resolve) { syncToDisk(function () { resolve(); }); });
+  });
+}
+
 $('pickFiles').addEventListener('click', function () { $('fileInput').click(); });
 $('getModFiles').addEventListener('click', downloadModFiles);
 $('fileInput').addEventListener('change', function (e) {
   importFiles(e.target.files).then(startIfReady).catch(fail);
   e.target.value = '';
 });
-$('startFromSetup').addEventListener('click', function () { enterFullscreenOnce(); startEngine(); });
+$('startFromSetup').addEventListener('click', function () { enterFullscreenOnce(); addExtraFiles().then(startEngine); });
 
 // ---------------------------------------------------------------------------------------------
 // Engine start
@@ -698,7 +767,7 @@ $('changeFiles').addEventListener('click', function () { openFileManager('mods')
 // unless the file screen was asked for.
 function startIfReady() {
   if (!refreshFileStatus() || openFilesRequested) return;
-  startEngine();
+  addExtraFiles().then(startEngine);
 }
 
 function startEngine() {
