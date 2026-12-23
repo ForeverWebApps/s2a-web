@@ -692,34 +692,13 @@ function openFileManager(section) {
   }
   if (engineStarted) syncToDisk(reload); else reload(); // keep the latest save
 }
-$('changeFiles').addEventListener('click', function () { openFileManager(onMainMenuNow ? 'mods' : ''); });
-
-// The "Mods & files" button: shown for a few seconds after an automatic start (a home-screen app has
-// no address bar), and the whole time the game's main menu is up
-var pillTimers = [], onMainMenuNow = false;
-function showFilesButton(forAWhile) {
-  var link = $('changeFiles');
-  pillTimers.forEach(clearTimeout);
-  pillTimers = [];
-  link.hidden = false;
-  link.style.opacity = '';
-  if (forAWhile) {
-    pillTimers.push(setTimeout(function () { link.style.opacity = '0'; }, 4000));
-    pillTimers.push(setTimeout(function () { link.hidden = true; }, 4500));
-  }
-}
-function hideFilesButton() {
-  pillTimers.forEach(clearTimeout);
-  pillTimers = [];
-  $('changeFiles').hidden = true;
-}
+$('changeFiles').addEventListener('click', function () { openFileManager('mods'); });
 
 // Start the game as soon as both required files are present, without waiting for a Play tap,
 // unless the file screen was asked for.
 function startIfReady() {
   if (!refreshFileStatus() || openFilesRequested) return;
   startEngine();
-  if (!onMainMenuNow) showFilesButton(true);
 }
 
 function startEngine() {
@@ -806,10 +785,8 @@ var Module = {
   s1fRequestSync: requestSync,
   s1fGameArea: gameArea,
   s1fOpenModManager: function () { openFileManager('mods'); },
-  s1fOnMainMenu: function (on) {
-    onMainMenuNow = !!on;
-    if (on) showFilesButton(false); else hideFilesButton();
-  },
+  // The "Mods & files" button shows only on the game's own mod list (Sonic 1 Forever's Main menu > Mods)
+  s1fOnModScreen: function (on) { $('changeFiles').hidden = !on; },
   s1fSetFullscreen: function (on) {
     var el = document.documentElement;
     try {

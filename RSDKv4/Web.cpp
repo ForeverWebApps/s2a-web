@@ -28,19 +28,30 @@ void Web_RequestSync()
 }
 
 static double lastFrameTime = 0.0;
-static int onMainMenu       = -1;
+static int onModScreen      = -1;
 
-// Lets the page show its "Mods & files" button while the main menu is up (both games' main menu is
-// the presentation stage in the "MainMenu" folder)
-static void Web_CheckMainMenu()
+// Lets the page show its "Mods & files" button on the game's own mod list: Sonic 1 Forever's main
+// menu (the presentation stage in the "MainMenu" folder) puts a "Mod Menu" object in a slot while it's
+// open. (Sonic 2 Absolute's Mods entry calls OpenModMenu, which opens the page's mod manager directly.)
+static void Web_CheckModScreen()
 {
-    int now = Engine.gameMode == ENGINE_MAINGAME && activeStageList == STAGELIST_PRESENTATION
-              && StrComp(stageList[STAGELIST_PRESENTATION][stageListPosition].folder, "MainMenu");
-    if (now != onMainMenu) {
-        onMainMenu = now;
+    int now = 0;
+    if (Engine.gameMode == ENGINE_MAINGAME && activeStageList == STAGELIST_PRESENTATION
+        && StrComp(stageList[STAGELIST_PRESENTATION][stageListPosition].folder, "MainMenu")) {
+        int modMenuType = -1;
+        for (int o = 0; o < OBJECT_COUNT; ++o) {
+            if (typeNames[o][0] && StrComp(typeNames[o], "ModMenu")) {
+                modMenuType = o;
+                break;
+            }
+        }
+        for (int i = 0; modMenuType > 0 && i < 64 && !now; ++i) now = objectEntityList[i].type == modMenuType;
+    }
+    if (now != onModScreen) {
+        onModScreen = now;
         EM_ASM({
-            if (Module.s1fOnMainMenu)
-                Module.s1fOnMainMenu($0);
+            if (Module.s1fOnModScreen)
+                Module.s1fOnModScreen($0);
         }, now);
     }
 }
@@ -68,7 +79,7 @@ static void Web_MainLoopIter()
     int steps = 0;
     while (frameAccum >= frameTime - 2.0 && steps < 2) {
         Engine.RunFrame();
-        Web_CheckMainMenu();
+        Web_CheckModScreen();
         frameAccum -= frameTime;
         ++steps;
 

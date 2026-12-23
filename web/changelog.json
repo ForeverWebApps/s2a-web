@@ -2,6 +2,22 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.32",
+      "date": "2026-12-23",
+      "games": ["s1f"],
+      "notes": [
+        "The Mods & files button now appears only on the Mods screen (Main menu > Mods), not on the rest of the menu or when the game opens."
+      ]
+    },
+    {
+      "version": "1.0.32",
+      "date": "2026-12-23",
+      "games": ["s2a"],
+      "notes": [
+        "Mods on the main menu is now the way to add mods, move your save and change files. The Mods & files button no longer covers the menu or appears when the game opens."
+      ]
+    },
+    {
       "version": "1.0.31",
       "date": "2026-12-23",
       "notes": [
