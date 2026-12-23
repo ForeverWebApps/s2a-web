@@ -674,30 +674,52 @@ $('startFromSetup').addEventListener('click', function () { enterFullscreenOnce(
 // iOS keeps the previous page (and its running engine) in memory when navigating to a new URL, and the
 // new page's engine then fails to start, leaving a black screen. index.html?files also still works.
 var openFilesRequested = new URLSearchParams(location.search).has('files');
+var openFilesSection = new URLSearchParams(location.search).get('files') || ''; // e.g. "mods": scroll there
 try {
-  if (sessionStorage.getItem('openFiles')) openFilesRequested = true;
+  var requested = sessionStorage.getItem('openFiles');
+  if (requested) { openFilesRequested = true; if (requested !== '1') openFilesSection = requested; }
   sessionStorage.removeItem('openFiles');
 } catch (e) {}
 
-function openFileManager() {
+var openingFiles = false;
+function openFileManager(section) {
+  if (openingFiles) return; // the game's Mods entry asks every frame until the page reloads
+  openingFiles = true;
+  section = typeof section === 'string' ? section : '';
   function reload() {
-    try { sessionStorage.setItem('openFiles', '1'); } catch (e) { location.href = '?files'; return; }
+    try { sessionStorage.setItem('openFiles', section || '1'); } catch (e) { location.href = '?files' + (section ? '=' + section : ''); return; }
     location.reload();
   }
   if (engineStarted) syncToDisk(reload); else reload(); // keep the latest save
 }
-$('changeFiles').addEventListener('click', openFileManager);
+$('changeFiles').addEventListener('click', function () { openFileManager(onMainMenuNow ? 'mods' : ''); });
+
+// The "Mods & files" button: shown for a few seconds after an automatic start (a home-screen app has
+// no address bar), and the whole time the game's main menu is up
+var pillTimers = [], onMainMenuNow = false;
+function showFilesButton(forAWhile) {
+  var link = $('changeFiles');
+  pillTimers.forEach(clearTimeout);
+  pillTimers = [];
+  link.hidden = false;
+  link.style.opacity = '';
+  if (forAWhile) {
+    pillTimers.push(setTimeout(function () { link.style.opacity = '0'; }, 4000));
+    pillTimers.push(setTimeout(function () { link.hidden = true; }, 4500));
+  }
+}
+function hideFilesButton() {
+  pillTimers.forEach(clearTimeout);
+  pillTimers = [];
+  $('changeFiles').hidden = true;
+}
 
 // Start the game as soon as both required files are present, without waiting for a Play tap,
 // unless the file screen was asked for.
 function startIfReady() {
   if (!refreshFileStatus() || openFilesRequested) return;
   startEngine();
-  // A home-screen app has no address bar, so offer the file manager for a few seconds after an automatic start
-  var link = $('changeFiles');
-  link.hidden = false;
-  setTimeout(function () { link.style.opacity = '0'; }, 4000);
-  setTimeout(function () { link.hidden = true; }, 4500);
+  if (!onMainMenuNow) showFilesButton(true);
 }
 
 function startEngine() {
@@ -752,6 +774,7 @@ function showStartScreen() {
     setStatus('');
     showPanel('setup');
     startIfReady();
+    if (openFilesRequested && openFilesSection === 'mods') $('modTools').scrollIntoView({ block: 'start' });
   });
 }
 
@@ -782,6 +805,11 @@ var Module = {
   // Called from Web.cpp / Drawing.cpp
   s1fRequestSync: requestSync,
   s1fGameArea: gameArea,
+  s1fOpenModManager: function () { openFileManager('mods'); },
+  s1fOnMainMenu: function (on) {
+    onMainMenuNow = !!on;
+    if (on) showFilesButton(false); else hideFilesButton();
+  },
   s1fSetFullscreen: function (on) {
     var el = document.documentElement;
     try {
@@ -868,7 +896,7 @@ function applyUpdateIfAny() {
       if (updated) {
         try {
           sessionStorage.setItem('updatedAt', String(Date.now()));
-          if (openFilesRequested) sessionStorage.setItem('openFiles', '1'); // still open the file screen after updating
+          if (openFilesRequested) sessionStorage.setItem('openFiles', openFilesSection || '1'); // still open the file screen after updating
         } catch (e) {}
         setStatus('Updating…');
         location.reload();

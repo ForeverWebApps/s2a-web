@@ -28,6 +28,22 @@ void Web_RequestSync()
 }
 
 static double lastFrameTime = 0.0;
+static int onMainMenu       = -1;
+
+// Lets the page show its "Mods & files" button while the main menu is up (both games' main menu is
+// the presentation stage in the "MainMenu" folder)
+static void Web_CheckMainMenu()
+{
+    int now = Engine.gameMode == ENGINE_MAINGAME && activeStageList == STAGELIST_PRESENTATION
+              && StrComp(stageList[STAGELIST_PRESENTATION][stageListPosition].folder, "MainMenu");
+    if (now != onMainMenu) {
+        onMainMenu = now;
+        EM_ASM({
+            if (Module.s1fOnMainMenu)
+                Module.s1fOnMainMenu($0);
+        }, now);
+    }
+}
 static double frameAccum    = 0.0;
 
 // Called once per requestAnimationFrame. The game logic is locked to Engine.refreshRate (60Hz),
@@ -52,6 +68,7 @@ static void Web_MainLoopIter()
     int steps = 0;
     while (frameAccum >= frameTime - 2.0 && steps < 2) {
         Engine.RunFrame();
+        Web_CheckMainMenu();
         frameAccum -= frameTime;
         ++steps;
 

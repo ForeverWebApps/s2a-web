@@ -2,6 +2,22 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.31",
+      "date": "2026-12-23",
+      "notes": [
+        "A Mods & files button now stays in the top corner of the main menu, so adding mods, moving your save and changing files are easy to find."
+      ]
+    },
+    {
+      "version": "1.0.31",
+      "date": "2026-12-23",
+      "games": ["s2a"],
+      "notes": [
+        "Mods on the main menu now opens the mod list instead of freezing the game.",
+        "Fixed a freeze when finishing some Time Attack runs."
+      ]
+    },
+    {
       "version": "1.0.30",
       "date": "2026-12-23",
       "notes": [

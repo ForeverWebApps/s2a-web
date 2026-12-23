@@ -1081,7 +1081,15 @@ void RetroEngine::LoadXMLStages(TextMenu *menu, int listNo)
     }
     SetActiveMod(-1);
 }
+
 #endif
+
+// Scripts call native functions through a void(...) pointer (Script.cpp). WebAssembly traps when the
+// real function's type differs (here, an int return), so these are registered through void wrappers.
+#if RETRO_USE_MOD_LOADER
+static void OpenModMenu_Native() { OpenModMenu(); }
+#endif
+static void SetLeaderboard_Native(int *leaderboardID, int *score) { SetLeaderboard(leaderboardID, score); }
 
 bool RetroEngine::LoadGameConfig(const char *filePath)
 {
@@ -1225,7 +1233,7 @@ bool RetroEngine::LoadGameConfig(const char *filePath)
     // These need to be set every time its reloaded
     nativeFunctionCount = 0;
     AddNativeFunction("SetAchievement", SetAchievement);
-    AddNativeFunction("SetLeaderboard", SetLeaderboard);
+    AddNativeFunction("SetLeaderboard", SetLeaderboard_Native);
 #if RETRO_USE_HAPTICS
     AddNativeFunction("HapticEffect", HapticEffect);
 #endif
@@ -1243,7 +1251,7 @@ bool RetroEngine::LoadGameConfig(const char *filePath)
 #if RETRO_USE_MOD_LOADER
     AddNativeFunction("ExitGame", ExitGame);
     AddNativeFunction("FileExists", FileExists);
-    AddNativeFunction("OpenModMenu", OpenModMenu); // Opens the dev menu-based mod menu incase you cant be bothered or smth
+    AddNativeFunction("OpenModMenu", OpenModMenu_Native); // Opens the dev menu-based mod menu incase you cant be bothered or smth
     AddNativeFunction("AddAchievement", AddGameAchievement);
     AddNativeFunction("SetAchievementDescription", SetAchievementDescription);
     AddNativeFunction("ClearAchievements", ClearAchievements);
