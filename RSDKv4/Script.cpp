@@ -2618,10 +2618,17 @@ void ParseScriptFile(char *scriptName, int scriptID)
                         }
                         parseMode = PARSEMODE_SCOPELESS;
                     }
-                    else if (!FindStringToken(scriptText, "function", 1)) { // regular decl
+                    else if (!FindStringToken(scriptText, "function", 1) || !FindStringToken(scriptText, "privatefunction", 1)
+                             || !FindStringToken(scriptText, "publicfunction", 1)) { // regular decl
+                        // Forever scripts also declare functions as "private function X" / "public function X"
+                        // (whitespace is already stripped). Treat them as plain functions; skipping them left
+                        // reserved functions with no code (e.g. Sonic 2 Absolute's special stage half-pipe).
+                        int nameStart = !FindStringToken(scriptText, "privatefunction", 1)  ? 15
+                                        : !FindStringToken(scriptText, "publicfunction", 1) ? 14
+                                                                                             : 8;
                         char funcName[0x40];
-                        for (textPos = 8; scriptText[textPos]; ++textPos) funcName[textPos - 8] = scriptText[textPos];
-                        funcName[textPos - 8] = 0;
+                        for (textPos = nameStart; scriptText[textPos]; ++textPos) funcName[textPos - nameStart] = scriptText[textPos];
+                        funcName[textPos - nameStart] = 0;
                         int funcID            = -1;
                         for (int f = 0; f < scriptFunctionCount; ++f) {
                             if (StrComp(funcName, scriptFunctionNames[f]))

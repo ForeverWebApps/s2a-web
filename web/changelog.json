@@ -2,6 +2,22 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.28",
+      "date": "2026-12-23",
+      "games": ["s2a"],
+      "notes": [
+        "Fixed the Special Stages: the half-pipe, Sonic, Tails and the rings now appear. Thanks to damiandoky37 and Buzz for reporting it."
+      ]
+    },
+    {
+      "version": "1.0.28",
+      "date": "2026-12-23",
+      "games": ["s1f"],
+      "notes": [
+        "Fixed some objects whose behaviour was being skipped, including Labyrinth Zone's push blocks and objects placed in Debug Mode."
+      ]
+    },
+    {
       "version": "1.0.27",
       "date": "2026-12-09",
       "notes": [
