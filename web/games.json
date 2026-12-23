@@ -136,7 +136,7 @@
             ""
           ]
         ],
-        "filesStep": "Tap <b>Get Sonic 2 Absolute files</b> to download Team Forever's files (28 MB) straight from their GitHub. Then tap <b>Choose files…</b>, pick the Sonic 2 .apk, and the game starts on its own. Or download <a href=\"https://raw.githubusercontent.com/TeamForeverDev/Sonic2Absolute/ca65bc20b48c1d4d4c09370ae856fd60e873727e/Sonic2Absolute_1.2.2_ModOnly.zip\" download>Sonic2Absolute_1.2.2_ModOnly.zip</a> (28 MB) yourself and choose it together with the .apk, or choose an installed Sonic 2 Absolute folder as a .zip. From then on the game starts as soon as you open it. To add mods, move your save, or change your files later, choose <b>Mods</b> on the main menu.",
+        "filesStep": "Tap <b>Get Sonic 2 Absolute files</b> to download Team Forever's files (28 MB) straight from their GitHub. Then tap <b>Choose files…</b>, pick the Sonic 2 .apk, and the game starts on its own. Or download <a href=\"https://raw.githubusercontent.com/TeamForeverDev/Sonic2Absolute/ca65bc20b48c1d4d4c09370ae856fd60e873727e/Sonic2Absolute_1.2.2_ModOnly.zip\" download>Sonic2Absolute_1.2.2_ModOnly.zip</a> (28 MB) yourself and choose it together with the .apk, or choose an installed Sonic 2 Absolute folder as a .zip. From then on the game starts as soon as you open it. To add mods, move your save, or change your files later, choose <b>Mods</b> on the main menu, then tap <b>Mods &amp; files</b> in the top corner.",
         "credits": "Sonic 2 Absolute by Team Forever. Retro Engine by Christian “Taxman” Whitehead. RSDKv4 decompilation by Rubberduckycooly and RMGRich. Sonic the Hedgehog 2 © SEGA.",
         "repo": "https://github.com/ForeverWebApps/s2a-web",
         "repoName": "ForeverWebApps/s2a-web",

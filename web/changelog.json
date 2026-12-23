@@ -2,6 +2,21 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.33",
+      "date": "2026-12-23",
+      "notes": [
+        "Fixed Tails not following: pressing any button made him wait for a second controller, so he stood still for about 10 seconds. He now follows Sonic in levels and in the Special Stages."
+      ]
+    },
+    {
+      "version": "1.0.33",
+      "date": "2026-12-23",
+      "games": ["s2a"],
+      "notes": [
+        "Mods on the main menu opens the game's Mod List again, where mods can be switched on and off. Tap Mods & files in the top corner there to add mods, move your save or change files."
+      ]
+    },
+    {
       "version": "1.0.32",
       "date": "2026-12-23",
       "games": ["s1f"],

@@ -3055,7 +3055,11 @@ void ProcessScript(int scriptCodePtr, int jumpTablePtr, byte scriptEvent)
 
             if (opcodeType == SCRIPTVAR_VAR) {
                 int arrayVal  = 0;
-                int inputSlot = 1; // index as written in the script, for keyPress[n]/keyDown[n]
+                int inputSlot = 1; // controller for keyPress[n]/keyDown[n]: 0 or 1 = player 1, 2 = player 2
+                // Relative indexes resolve from the object's slot like any array: Tails (slot 1) checks
+                // keyDown[+1] and special-stage Tails (slot 3) checks keyDown[-1], both meaning controller 2.
+                // Reading them as written (+1 / -1 -> player 1) made Tails hand control to the absent
+                // controller 2 whenever player 1 pressed anything, so he stopped following.
                 switch (scriptData[scriptDataPtr++]) {
                     case VARARR_NONE: arrayVal = objectEntityPos; break;
                     case VARARR_ARRAY:
@@ -3070,14 +3074,14 @@ void ProcessScript(int scriptCodePtr, int jumpTablePtr, byte scriptEvent)
                             arrayVal = scriptEng.arrayPosition[scriptData[scriptDataPtr++]] + objectEntityPos;
                         else
                             arrayVal = scriptData[scriptDataPtr++] + objectEntityPos;
-                        inputSlot = arrayVal - objectEntityPos;
+                        inputSlot = arrayVal;
                         break;
                     case VARARR_ENTNOMINUS1:
                         if (scriptData[scriptDataPtr++] == 1)
                             arrayVal = objectEntityPos - scriptEng.arrayPosition[scriptData[scriptDataPtr++]];
                         else
                             arrayVal = objectEntityPos - scriptData[scriptDataPtr++];
-                        inputSlot = arrayVal - objectEntityPos;
+                        inputSlot = arrayVal;
                         break;
                     default: break;
                 }
@@ -5341,7 +5345,11 @@ void ProcessScript(int scriptCodePtr, int jumpTablePtr, byte scriptEvent)
             int opcodeType = scriptData[scriptDataPtr++];
             if (opcodeType == SCRIPTVAR_VAR) {
                 int arrayVal  = 0;
-                int inputSlot = 1; // index as written in the script, for keyPress[n]/keyDown[n]
+                int inputSlot = 1; // controller for keyPress[n]/keyDown[n]: 0 or 1 = player 1, 2 = player 2
+                // Relative indexes resolve from the object's slot like any array: Tails (slot 1) checks
+                // keyDown[+1] and special-stage Tails (slot 3) checks keyDown[-1], both meaning controller 2.
+                // Reading them as written (+1 / -1 -> player 1) made Tails hand control to the absent
+                // controller 2 whenever player 1 pressed anything, so he stopped following.
                 switch (scriptData[scriptDataPtr++]) { // variable
                     case VARARR_NONE: arrayVal = objectEntityPos; break;
                     case VARARR_ARRAY:
@@ -5356,14 +5364,14 @@ void ProcessScript(int scriptCodePtr, int jumpTablePtr, byte scriptEvent)
                             arrayVal = objectEntityPos + scriptEng.arrayPosition[scriptData[scriptDataPtr++]];
                         else
                             arrayVal = objectEntityPos + scriptData[scriptDataPtr++];
-                        inputSlot = arrayVal - objectEntityPos;
+                        inputSlot = arrayVal;
                         break;
                     case VARARR_ENTNOMINUS1:
                         if (scriptData[scriptDataPtr++] == 1)
                             arrayVal = objectEntityPos - scriptEng.arrayPosition[scriptData[scriptDataPtr++]];
                         else
                             arrayVal = objectEntityPos - scriptData[scriptDataPtr++];
-                        inputSlot = arrayVal - objectEntityPos;
+                        inputSlot = arrayVal;
                         break;
                     default: break;
                 }

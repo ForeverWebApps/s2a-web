@@ -29,15 +29,7 @@ byte modObjCount = 0;
 
 int OpenModMenu()
 {
-#if RETRO_PLATFORM == RETRO_WEB
-    // The dev-menu mod list is made for a keyboard and can't add mods. Open the page's own mod
-    // manager (launcher.js), where mods can be added, switched on and off, and removed.
-    EM_ASM({
-        if (Module.s1fOpenModManager)
-            Module.s1fOpenModManager();
-    });
-    return 1;
-#endif
+    // On the web the page shows its "Mods & files" button over this list (Web.cpp), for adding mods
     Engine.gameMode      = ENGINE_INITMODMENU;
     Engine.modMenuCalled = true;
     return 1;

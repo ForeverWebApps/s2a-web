@@ -32,7 +32,7 @@ static int onModScreen      = -1;
 
 // Lets the page show its "Mods & files" button on the game's own mod list: Sonic 1 Forever's main
 // menu (the presentation stage in the "MainMenu" folder) puts a "Mod Menu" object in a slot while it's
-// open. (Sonic 2 Absolute's Mods entry calls OpenModMenu, which opens the page's mod manager directly.)
+// open; Sonic 2 Absolute's Mods entry opens the engine's built-in mod list.
 static void Web_CheckModScreen()
 {
     int now = 0;
@@ -47,6 +47,11 @@ static void Web_CheckModScreen()
         }
         for (int i = 0; modMenuType > 0 && i < 64 && !now; ++i) now = objectEntityList[i].type == modMenuType;
     }
+#if RETRO_USE_MOD_LOADER
+    // Sonic 2 Absolute's Mods entry opens the engine's built-in mod list (OpenModMenu)
+    if (Engine.gameMode == ENGINE_DEVMENU && stageMode == DEVMENU_MODMENU)
+        now = 1;
+#endif
     if (now != onModScreen) {
         onModScreen = now;
         EM_ASM({
