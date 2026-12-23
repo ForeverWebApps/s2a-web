@@ -164,6 +164,7 @@ function refreshFileStatus() {
   }
   $('startFromSetup').disabled = !ready;
   refreshSaveTools();
+  refreshWidthTools();
   refreshModList();
   return ready;
 }
@@ -426,6 +427,45 @@ function importSave(file) {
     });
   }).catch(fail);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Screen width. The game fits its width to the screen unless the player picks one in its options,
+// which the engine keeps in settings.ini as [Web] ScreenWidth (0 = fit the screen).
+
+function pickedScreenWidth() {
+  if (!fileExists('settings.ini')) return 0;
+  var section = '', width = 0;
+  FS.readFile(GAME_DIR + '/settings.ini', { encoding: 'utf8' }).split(/\r?\n/).forEach(function (line) {
+    var sec = /^\s*\[(.*)\]\s*$/.exec(line);
+    if (sec) { section = sec[1].toLowerCase(); return; }
+    var m = /^\s*ScreenWidth\s*=\s*(\d+)/i.exec(line);
+    if (section === 'web' && m) width = parseInt(m[1], 10);
+  });
+  return width;
+}
+
+function refreshWidthTools() {
+  var w = pickedScreenWidth();
+  $('widthTools').hidden = !w;
+  $('widthText').textContent = 'Set to ' + w + ' in the game\'s options. Fit to screen fills your whole screen again.';
+}
+
+function fitScreenWidth() {
+  var p = GAME_DIR + '/settings.ini', section = '';
+  var text = FS.readFile(p, { encoding: 'utf8' }).split(/\r?\n/).map(function (line) {
+    var sec = /^\s*\[(.*)\]\s*$/.exec(line);
+    if (sec) section = sec[1].toLowerCase();
+    else if (section === 'web' && /^\s*ScreenWidth\s*=/i.test(line)) return 'ScreenWidth=0';
+    return line;
+  }).join('\r\n');
+  FS.writeFile(p, text);
+  syncToDisk(function (err) {
+    setStatus(err ? 'Could not save to device storage.' : 'The game will fill the screen.');
+    refreshFileStatus();
+  });
+}
+
+$('fitWidth').addEventListener('click', fitScreenWidth);
 
 // ---------------------------------------------------------------------------------------------
 // Mods. The engine loads every folder in mods/ that has a mod.ini, and mods/modconfig.ini lists which are

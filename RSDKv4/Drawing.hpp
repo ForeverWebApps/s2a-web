@@ -53,6 +53,10 @@ extern ushort subtractLookupTable[0x20 * 0x100];
 extern ushort tintLookupTable[0x10000];
 
 extern int SCREEN_XSIZE_CONFIG;
+#if RETRO_PLATFORM == RETRO_WEB
+// Screen width the player picked in the game's options (settings.ini [Web] ScreenWidth); 0 = fit the screen
+extern int webScreenWidth;
+#endif
 extern int SCREEN_XSIZE;
 extern int SCREEN_CENTERX;
 

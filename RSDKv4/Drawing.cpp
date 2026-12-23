@@ -15,6 +15,9 @@ bool windowCreated = false;
 
 int CURRENT_DISP_SCREEN = 0;
 int SCREEN_XSIZE_CONFIG = 426;
+#if RETRO_PLATFORM == RETRO_WEB
+int webScreenWidth = 0;
+#endif
 int SCREEN_XSIZE        = 426;
 int SCREEN_CENTERX      = 426 / 2;
 
@@ -114,7 +117,10 @@ int InitRenderDevice()
 #if RETRO_PLATFORM == RETRO_WEB
     if (SCREEN_XSIZE < 320) // narrower than 4:3 (e.g. a bad viewport reading)
         SCREEN_XSIZE = 320;
-    // The width comes from this device's screen, not settings.ini (which may come from a PC install)
+    // The width comes from this device's screen, not settings.ini's [Window] ScreenWidth (which may come
+    // from a PC install), unless the player picked a width in the game's options on this device
+    if (webScreenWidth >= 320 && webScreenWidth <= 500)
+        SCREEN_XSIZE = webScreenWidth + (webScreenWidth % 2);
     SCREEN_XSIZE_CONFIG = SCREEN_XSIZE;
 #endif
 #endif

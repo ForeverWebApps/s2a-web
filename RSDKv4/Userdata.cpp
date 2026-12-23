@@ -300,6 +300,9 @@ void InitUserdata()
         ini.SetInteger("Window", "ScalingMode", Engine.scalingMode = 0);
         ini.SetInteger("Window", "WindowScale", Engine.windowScale = 2);
         ini.SetInteger("Window", "ScreenWidth", SCREEN_XSIZE_CONFIG = DEFAULT_SCREEN_XSIZE);
+#if RETRO_PLATFORM == RETRO_WEB
+        webScreenWidth = 0;
+#endif
         SCREEN_XSIZE = SCREEN_XSIZE_CONFIG;
         ini.SetInteger("Window", "RefreshRate", Engine.refreshRate = 60);
 	    if (Engine.refreshRate > 60)
@@ -460,6 +463,10 @@ void InitUserdata()
             Engine.windowScale = 2;
         if (!ini.GetInteger("Window", "ScreenWidth", &SCREEN_XSIZE_CONFIG))
             SCREEN_XSIZE_CONFIG = DEFAULT_SCREEN_XSIZE;
+#if RETRO_PLATFORM == RETRO_WEB
+        if (!ini.GetInteger("Web", "ScreenWidth", &webScreenWidth))
+            webScreenWidth = 0;
+#endif
         SCREEN_XSIZE = SCREEN_XSIZE_CONFIG;
         if (!ini.GetInteger("Window", "RefreshRate", &Engine.refreshRate))
             Engine.refreshRate = 60;		
@@ -676,6 +683,10 @@ void WriteSettings()
 
     ini.SetComment("Dev", "DevMenuComment", "Enable this flag to activate dev menu via the ESC key");
     ini.SetBool("Dev", "DevMenu", Engine.devMenu);
+#if RETRO_PLATFORM == RETRO_WEB
+    ini.SetComment("Web", "ScreenWidthComment", "Screen width picked in the game's options on this device (0 = fit the screen)");
+    ini.SetInteger("Web", "ScreenWidth", webScreenWidth);
+#endif
     ini.SetComment("Dev", "DebugModeComment",
                    "Enable this flag to activate features used for debugging the engine (may result in slightly slower game speed)");
     ini.SetBool("Dev", "EngineDebugMode", engineDebugMode);
@@ -1224,6 +1235,14 @@ void SetScreenWidth(int *width, int *unused)
 	return;
 	SCREEN_XSIZE_CONFIG = *width;
 	SCREEN_XSIZE        = SCREEN_XSIZE_CONFIG;
+#if RETRO_PLATFORM == RETRO_WEB
+	// Remember the choice: the width is otherwise worked out from the screen at every start
+	webScreenWidth = *width;
+	ApplyWindowChanges();
+	WriteSettings();
+	Web_RequestSync();
+	return;
+#endif
 	ApplyWindowChanges();
 }
 
