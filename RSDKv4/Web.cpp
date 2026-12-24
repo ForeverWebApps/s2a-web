@@ -50,7 +50,7 @@ static void Web_CheckModScreen()
 #if RETRO_USE_MOD_LOADER
     // Sonic 2 Absolute's Mods entry opens the engine's built-in mod list (OpenModMenu)
     if (Engine.gameMode == ENGINE_DEVMENU && stageMode == DEVMENU_MODMENU)
-        now = 1;
+        now = 2;
 #endif
     if (now != onModScreen) {
         onModScreen = now;
@@ -60,6 +60,17 @@ static void Web_CheckModScreen()
         }, now);
     }
 }
+// The page's Back button on Sonic 2 Absolute's built-in mod list: phones have no B key there, so the
+// button sets Module.s1fModMenuBack and the mod list (Debug.cpp) leaves as if B was pressed.
+bool Web_TakeModMenuBack()
+{
+    return EM_ASM_INT({
+        var b = Module.s1fModMenuBack;
+        Module.s1fModMenuBack = 0;
+        return b ? 1 : 0;
+    });
+}
+
 static double frameAccum    = 0.0;
 
 // Called once per requestAnimationFrame. The game logic is locked to Engine.refreshRate (60Hz),

@@ -464,7 +464,11 @@ void ProcessStageSelect()
                 gameMenu[1].selection1       = option;
                 gameMenu[1].visibleRowOffset = visibleOffset;
             }
+#if RETRO_PLATFORM == RETRO_WEB
+            else if (inputPress.B || Web_TakeModMenuBack()) {
+#else
             else if (inputPress.B) {
+#endif
                 RefreshEngine();
 
                 if (Engine.modMenuCalled) {

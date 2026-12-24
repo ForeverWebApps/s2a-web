@@ -123,6 +123,7 @@ int Web_GetGamePlatform(); // Web.cpp: RETRO_MOBILE on touch devices, RETRO_STAN
 #define RETRO_GAMEPLATFORM (Web_GetGamePlatform())
 void Web_RunMainLoop(); // Web.cpp
 void Web_RequestSync(); // Web.cpp: flush BASE_PATH to IndexedDB
+bool Web_TakeModMenuBack(); // Web.cpp: true once after the page's Back button on the built-in mod list
 #else
 #define RETRO_GAMEPLATFORM (RETRO_STANDARD)
 #endif

@@ -762,6 +762,8 @@ function openFileManager(section) {
   if (engineStarted) syncToDisk(reload); else reload(); // keep the latest save
 }
 $('changeFiles').addEventListener('click', function () { openFileManager('mods'); });
+// Sonic 2 Absolute's built-in mod list only leaves with B, which phones don't have there
+$('modBack').addEventListener('click', function () { Module.s1fModMenuBack = 1; });
 
 // Start the game as soon as both required files are present, without waiting for a Play tap,
 // unless the file screen was asked for.
@@ -855,7 +857,8 @@ var Module = {
   s1fGameArea: gameArea,
   s1fOpenModManager: function () { openFileManager('mods'); },
   // The "Mods & files" button shows only on the game's own mod list (Sonic 1 Forever's Main menu > Mods)
-  s1fOnModScreen: function (on) { $('changeFiles').hidden = !on; },
+  // on is 1 on Sonic 1 Forever's Mods screen, 2 on Sonic 2 Absolute's built-in mod list (which also gets Back)
+  s1fOnModScreen: function (on) { $('changeFiles').hidden = !on; $('modBack').hidden = on !== 2; },
   s1fSetFullscreen: function (on) {
     var el = document.documentElement;
     try {
@@ -868,6 +871,7 @@ var Module = {
   s1fOnExit: function () {
     setStatus('');
     $('changeFiles').hidden = true;
+    $('modBack').hidden = true;
     clearTimeout(syncTimer);
     syncToDisk(function () {
       try { window.close(); } catch (e) {}

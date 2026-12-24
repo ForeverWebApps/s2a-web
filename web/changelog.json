@@ -2,6 +2,14 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.36",
+      "date": "2026-12-24",
+      "games": ["s2a"],
+      "notes": [
+        "The Mods screen now has a Back button in the top corner, so you can leave it on a phone without a controller."
+      ]
+    },
+    {
       "version": "1.0.35",
       "date": "2026-12-23",
       "games": ["s2a"],

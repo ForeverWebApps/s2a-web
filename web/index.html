@@ -65,6 +65,12 @@
     min-width: 0; border: 1px solid #fff3; transition: opacity .4s;
   }
   #changeFiles[hidden] { display: none; }
+  #modBack {
+    position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+    padding: 8px 14px; border-radius: 999px; background: #000a; color: #ddd; font-size: 13px; font-weight: 400;
+    min-width: 0; border: 1px solid #fff3;
+  }
+  #modBack[hidden] { display: none; }
   .tools { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 30em;
     border-top: 1px solid #222; padding-top: 14px; }
   .tools[hidden] { display: none; }
@@ -115,6 +121,7 @@
 </div>
 
 <button id="changeFiles" type="button" hidden>Mods &amp; files</button>
+<button id="modBack" type="button" hidden>&larr; Back</button>
 
 <div id="closed" class="panel" hidden>
   <h1>Thanks for playing</h1>
