@@ -762,8 +762,16 @@ function openFileManager(section) {
   if (engineStarted) syncToDisk(reload); else reload(); // keep the latest save
 }
 $('changeFiles').addEventListener('click', function () { openFileManager('mods'); });
-// Sonic 2 Absolute's built-in mod list only leaves with B, which phones don't have there
-$('modBack').addEventListener('click', function () { Module.s1fModMenuBack = 1; });
+// Sonic 2 Absolute's built-in mod list only leaves with B, which phones don't have there. Act on the
+// touch itself: the page blocks touchmove (no scrolling or bounce while playing), and on iPhone a tap
+// that moves even slightly then never becomes a click.
+function modMenuBack(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!$('modBack').hidden) Module.s1fModMenuBack = 1;
+}
+$('modBack').addEventListener('touchend', modMenuBack, { passive: false });
+$('modBack').addEventListener('click', modMenuBack);
 
 // Start the game as soon as both required files are present, without waiting for a Play tap,
 // unless the file screen was asked for.
@@ -858,7 +866,11 @@ var Module = {
   s1fOpenModManager: function () { openFileManager('mods'); },
   // The "Mods & files" button shows only on the game's own mod list (Sonic 1 Forever's Main menu > Mods)
   // on is 1 on Sonic 1 Forever's Mods screen, 2 on Sonic 2 Absolute's built-in mod list (which also gets Back)
-  s1fOnModScreen: function (on) { $('changeFiles').hidden = !on; $('modBack').hidden = on !== 2; },
+  s1fOnModScreen: function (on) {
+    $('changeFiles').hidden = !on;
+    $('modBack').hidden = on !== 2;
+    Module.s1fModMenuBack = 0; // drop a stray tap from before, so the list doesn't close as it opens
+  },
   s1fSetFullscreen: function (on) {
     var el = document.documentElement;
     try {
