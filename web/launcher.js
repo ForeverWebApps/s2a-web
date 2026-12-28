@@ -795,6 +795,22 @@ function modMenuBack(e) {
 $('modBack').addEventListener('touchend', modMenuBack, { passive: false });
 $('modBack').addEventListener('click', modMenuBack);
 
+// Shown when the engine can't find GAME.dataCheckFile at launch: the game files came from the other game's
+// official app (accepted before 1.0.39). The game still runs, but without most of its music.
+function onButton(id, fn) {
+  function handler(e) { e.preventDefault(); e.stopPropagation(); fn(); }
+  $(id).addEventListener('touchend', handler, { passive: false }); // iOS: no click after the page's touchmove block
+  $(id).addEventListener('click', handler);
+}
+onButton('wrongDataFix', function () { $('wrongData').hidden = true; openFileManager(); });
+onButton('wrongDataClose', function () { $('wrongData').hidden = true; });
+function onWrongData() {
+  var want = APK_GAMES[GAME.apkPackage] || 'official';
+  $('wrongDataText').textContent = 'These game files seem to be from the wrong app, so most music will be silent. ' +
+    (GAME.title || document.title) + ' needs the ' + want + ' app.';
+  $('wrongData').hidden = false;
+}
+
 // Start the game as soon as both required files are present, without waiting for a Play tap,
 // unless the file screen was asked for.
 function startIfReady() {
@@ -906,6 +922,7 @@ var Module = {
     setStatus('');
     $('changeFiles').hidden = true;
     $('modBack').hidden = true;
+    $('wrongData').hidden = true;
     clearTimeout(syncTimer);
     syncToDisk(function () {
       try { window.close(); } catch (e) {}
@@ -918,6 +935,8 @@ var Module = {
       }, 300);
     });
   },
+  s1fDataCheckFile: GAME.dataCheckFile || '',
+  s1fOnWrongData: onWrongData,
   s1fOnStartFailed: function () {
     fail('The game data could not be loaded. Choose your game files again with "Manage game files".');
   },

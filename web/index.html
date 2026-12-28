@@ -65,6 +65,16 @@
     min-width: 0; border: 1px solid #fff3; transition: opacity .4s;
   }
   #changeFiles[hidden] { display: none; }
+  #wrongData {
+    position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(560px, calc(100% - 24px)); box-sizing: border-box; display: flex; align-items: center; gap: 10px;
+    padding: 10px 10px 10px 16px; border-radius: 14px; background: #000d; color: #eee; border: 1px solid #fff3;
+    font-size: 14px; line-height: 1.35;
+  }
+  #wrongData[hidden] { display: none; }
+  #wrongData p { margin: 0; flex: 1; }
+  #wrongData button { min-width: 0; padding: 8px 14px; border-radius: 999px; font-size: 14px; touch-action: manipulation; }
+  #wrongDataClose { background: transparent; color: #ddd; border: 0; font-size: 22px; padding: 4px 8px; }
   #modBack {
     position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
     padding: 8px 14px; border-radius: 999px; background: #000a; color: #ddd; font-size: 13px; font-weight: 400;
@@ -122,6 +132,11 @@
 
 <button id="changeFiles" type="button" hidden>Mods &amp; files</button>
 <button id="modBack" type="button" hidden>&larr; Back</button>
+<div id="wrongData" role="alert" hidden>
+  <p id="wrongDataText"></p>
+  <button id="wrongDataFix" type="button">Change files</button>
+  <button id="wrongDataClose" type="button" aria-label="Dismiss">&times;</button>
+</div>
 
 <div id="closed" class="panel" hidden>
   <h1>Thanks for playing</h1>

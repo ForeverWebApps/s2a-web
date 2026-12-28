@@ -128,6 +128,25 @@ void Web_RunMainLoop()
         return;
     }
 
+    // The launcher names a file only the right official app has (Module.s1fDataCheckFile, e.g. Emerald
+    // Hill's music for Sonic 2 Absolute). Team Forever's files include every stage, so data from the other
+    // game's app still runs, just without most music; tell the page so it can say why.
+    char checkFile[0x100];
+    EM_ASM({
+        var f = Module.s1fDataCheckFile || '';
+        stringToUTF8(f, $0, $1);
+    }, checkFile, (int)sizeof(checkFile));
+    if (checkFile[0]) {
+        FileInfo info;
+        if (LoadFile(checkFile, &info))
+            CloseFile();
+        else
+            EM_ASM({
+                if (Module.s1fOnWrongData)
+                    Module.s1fOnWrongData();
+            });
+    }
+
     // fps = 0 -> use requestAnimationFrame; simulate_infinite_loop = 1 -> Run() never returns,
     // which keeps main()'s stack (and Engine) alive the way the native while-loop does.
     emscripten_set_main_loop(Web_MainLoopIter, 0, 1);

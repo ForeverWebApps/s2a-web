@@ -2,6 +2,13 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.41",
+      "date": "2026-12-28",
+      "notes": [
+        "If your game files came from the wrong official app, the game now says so when it starts, with a button to change them. Before, most of the music was just silent."
+      ]
+    },
+    {
       "version": "1.0.40",
       "date": "2026-12-28",
       "games": ["s2a"],
