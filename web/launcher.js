@@ -728,6 +728,10 @@ function addExtraFiles() {
   });
 }
 
+// iOS greys out files whose type it doesn't know (.apk, .rsdk, .xmf…) when the picker has an accept
+// filter, so there it shows every file; importFiles skips anything that isn't a game file.
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+  $('fileInput').removeAttribute('accept');
 $('pickFiles').addEventListener('click', function () { $('fileInput').click(); });
 $('getModFiles').addEventListener('click', downloadModFiles);
 $('fileInput').addEventListener('change', function (e) {
