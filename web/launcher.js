@@ -933,6 +933,7 @@ var Module = {
   s1fDataCheckFile: GAME.dataCheckFile || '',
   s1fDefaultScreenWidth: GAME.defaultScreenWidth || 0,
   s1fAspectFull: GAME.aspectFull || null,
+  s1fTapOptions: !!GAME.tapOptions,
   s1fOnWrongData: onWrongData,
   s1fOnStartFailed: function () {
     fail('The game data could not be loaded. Choose your game files again with "Manage game files".');

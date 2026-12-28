@@ -99,6 +99,7 @@
         "dataCheckFile": "Data/Music/EmeraldHill.ogg",
     "defaultScreenWidth": 426,
     "aspectFull": { "widest": 426, "widerKey": "left" },
+    "tapOptions": true,
         "extraFiles": [
           {
             "why": "Team Forever's Sonic 2 Absolute 1.2.2 is missing Hidden Palace's swinging spike balls (Act 1 places 6). This is Sonic 2 (2013)'s script from the RSDKv4 script decompilation, adapted to Sonic 2 Absolute: its per-frame event name, hurt function and hitbox constant.",

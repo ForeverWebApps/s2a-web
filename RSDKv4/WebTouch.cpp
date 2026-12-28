@@ -10,6 +10,9 @@
 // Everything else (D-pad, Start/Select, menus) is unchanged. In debug mode the original pad is kept,
 // since it uses all four buttons.
 #include "RetroEngine.hpp"
+#if RETRO_PLATFORM == RETRO_WEB
+#include <emscripten.h>
+#endif
 
 #if RETRO_PLATFORM == RETRO_WEB
 
@@ -131,19 +134,38 @@ static PadButton ScriptRectButton(int x1, int y1, int x2, int y2)
     return PAD_NONE;
 }
 
-// Sonic 2 Absolute's pause menu draws Resume/Restart/Exit in a 106-wide panel at the right edge of the
-// screen, but its touch rectangles are screen.xcenter + 120..200, which only match at 16:9 (426 wide).
-// At other widths (e.g. Full) the taps miss, so move them to the same place relative to the right edge.
-void WebTouch_AdjustScriptRect(int *x1, int *x2)
+// Fixes to Sonic 2 Absolute's touch rectangles, applied as its scripts call CheckTouchRect().
+void WebTouch_AdjustScriptRect(int *x1, int *y1, int *x2, int *y2)
 {
-    if (SCREEN_CENTERX == 213 || *x1 != SCREEN_CENTERX + 120 || *x2 != SCREEN_CENTERX + 200)
+    // The pause menu draws Resume/Restart/Exit in a 106-wide panel at the right edge of the screen, but
+    // its touch rectangles are screen.xcenter + 120..200, which only match at 16:9 (426 wide). At other
+    // widths (e.g. Full) the taps miss, so move them to the same place relative to the right edge.
+    if (SCREEN_CENTERX != 213 && *x1 == SCREEN_CENTERX + 120 && *x2 == SCREEN_CENTERX + 200) {
+        int pauseType = FindType("PauseMenu");
+        if (pauseType > 0 && objectEntityList[objectEntityPos].type == pauseType) {
+            int shift = SCREEN_CENTERX - 213;
+            *x1 += shift;
+            *x2 += shift;
+        }
         return;
-    int pauseType = FindType("PauseMenu");
-    if (pauseType <= 0 || objectEntityList[objectEntityPos].type != pauseType)
-        return;
-    int shift = SCREEN_CENTERX - 213;
-    *x1 += shift;
-    *x2 += shift;
+    }
+
+    // Options (main menu): on the highlighted row, only two small areas at the right change the value,
+    // xsize-128..-60 (back) and the last 48 pixels (next). Make a tap anywhere on the row step to the next
+    // value, like Sonic 1 Forever: widen "next" to the whole row (x 25 on) and drop "back".
+    // games.json "tapOptions" turns this on (Sonic 2 Absolute).
+    static int tapOptions = -1;
+    if (tapOptions < 0)
+        tapOptions = EM_ASM_INT({ return Module.s1fTapOptions ? 1 : 0; });
+    if (tapOptions && *y2 - *y1 == 12 && *y1 >= 53 && activeStageList == STAGELIST_PRESENTATION
+        && StrComp(stageList[STAGELIST_PRESENTATION][stageListPosition].folder, "MainMenu")) {
+        if (*x1 == SCREEN_XSIZE - 128 && *x2 == SCREEN_XSIZE - 60) {
+            *x1 = *x2 = -1; // never matches
+        }
+        else if (*x1 == SCREEN_XSIZE - 48 && *x2 == SCREEN_XSIZE) {
+            *x1 = 25;
+        }
+    }
 }
 
 bool WebTouch_CheckRect(int x1, int y1, int x2, int y2, int *result)
