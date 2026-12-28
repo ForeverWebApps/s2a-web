@@ -69,21 +69,16 @@ function fileExists(name) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Canvas sizing. The engine picks its width (240 lines tall, up to 500 wide) from gameArea(), so the
+// Canvas sizing. The engine picks its width (240 lines tall, up to 576 wide) from gameArea(), so the
 // picture has the same shape as the space it is shown in, and fitCanvas() then fills that space.
 
-function safeInsets() {
-  var cs = getComputedStyle(document.documentElement);
-  function px(name) { return parseFloat(cs.getPropertyValue(name)) || 0; }
-  return { top: px('--sat'), right: px('--sar'), bottom: px('--sab'), left: px('--sal') };
-}
-
-// The landscape area the game is shown in: the screen minus the notch sides (see #stage in index.html).
-// Started in portrait, the phone will be turned, and the notch inset (top) then becomes a side inset.
+// The landscape area the game is shown in: the whole screen, edge to edge (the Dynamic Island and rounded
+// corners cover a little of the picture, which beats black bars on wide phones). Started in portrait,
+// the phone will be turned, so swap the sides.
 function gameArea() {
-  var w = window.innerWidth, h = window.innerHeight, i = safeInsets();
-  if (w >= h) return { w: Math.max(1, w - i.left - i.right), h: h };
-  return { w: Math.max(1, h - 2 * Math.max(i.top, i.bottom)), h: w };
+  var w = window.innerWidth, h = window.innerHeight;
+  if (w >= h) return { w: w, h: h };
+  return { w: h, h: w };
 }
 
 function fitCanvas() {

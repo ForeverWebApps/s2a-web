@@ -27,9 +27,7 @@
   }
   #stage {
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    /* Keep clear of the notch and rounded corners at the sides; use the full height (the game can sit
-       under the home indicator) */
-    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    /* Edge to edge: the game fills the whole screen, under the notch or Dynamic Island too */
   }
   #canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; outline: none; }
   .panel {
