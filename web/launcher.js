@@ -93,7 +93,7 @@ function fitCanvas() {
   var availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   var availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   var sx = availW / canvas.width, sy = availH / canvas.height;
-  // The engine's width is rounded (and capped at 500), so the shapes can differ slightly. Within 5%,
+  // The engine's width is rounded (and capped at 576, 2.4:1), so the shapes can differ slightly. Within 5%,
   // stretch to fill exactly instead of leaving thin bars; otherwise keep the shape (e.g. in portrait).
   if (Math.abs(sx / sy - 1) > 0.05) sx = sy = Math.min(sx, sy);
   canvas.style.width = Math.floor(canvas.width * sx) + 'px';

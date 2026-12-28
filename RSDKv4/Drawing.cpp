@@ -112,14 +112,21 @@ int InitRenderDevice()
     if (SCREEN_XSIZE % 2)
         ++SCREEN_XSIZE;
 
+#if RETRO_PLATFORM == RETRO_WEB
+    // Upstream caps the width at 500 (about 2:1), which leaves bars on today's 20:9 and 21:9 phones.
+    // Allow up to 2.4:1 so the picture is as wide as the screen, without stretching.
+    if (SCREEN_XSIZE >= WEB_SCREEN_XSIZE_MAX)
+        SCREEN_XSIZE = WEB_SCREEN_XSIZE_MAX;
+#else
     if (SCREEN_XSIZE >= 500)
         SCREEN_XSIZE = 500;
+#endif
 #if RETRO_PLATFORM == RETRO_WEB
     if (SCREEN_XSIZE < 320) // narrower than 4:3 (e.g. a bad viewport reading)
         SCREEN_XSIZE = 320;
     // The width comes from this device's screen, not settings.ini's [Window] ScreenWidth (which may come
     // from a PC install), unless the player picked a width in the game's options on this device
-    if (webScreenWidth >= 320 && webScreenWidth <= 500)
+    if (webScreenWidth >= 320 && webScreenWidth <= WEB_SCREEN_XSIZE_MAX)
         SCREEN_XSIZE = webScreenWidth + (webScreenWidth % 2);
     SCREEN_XSIZE_CONFIG = SCREEN_XSIZE;
 #endif

@@ -2,6 +2,13 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.42",
+      "date": "2026-12-28",
+      "notes": [
+        "On extra-wide phones (20:9 and wider), the game now shows more of the level to fill the screen, without stretching. Before, it stopped at 2:1 and left black bars at the sides. If you picked a screen width in the game's options, tap Fit to screen on the file screen to use the full width."
+      ]
+    },
+    {
       "version": "1.0.41",
       "date": "2026-12-28",
       "notes": [

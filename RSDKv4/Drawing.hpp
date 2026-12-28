@@ -56,6 +56,7 @@ extern int SCREEN_XSIZE_CONFIG;
 #if RETRO_PLATFORM == RETRO_WEB
 // Screen width the player picked in the game's options (settings.ini [Web] ScreenWidth); 0 = fit the screen
 extern int webScreenWidth;
+#define WEB_SCREEN_XSIZE_MAX (576) // 2.4:1 at 240 lines
 #endif
 extern int SCREEN_XSIZE;
 extern int SCREEN_CENTERX;
