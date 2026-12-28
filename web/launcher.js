@@ -317,6 +317,22 @@ function importZip(buf) {
 }
 
 // Pulls the base game's Data.rsdk(.xmf) out of an official Android APK
+// The Sonic 1 and Sonic 2 apps hold the same kind of data file, and Team Forever's files include every
+// stage, so the wrong app still runs: just without the other game's music (zone themes go silent).
+// The package name in AndroidManifest.xml (binary XML, UTF-16 or UTF-8 strings) tells them apart.
+var APK_GAMES = { 'com.sega.sonic1': 'Sonic 1', 'com.sega.sonic2': 'Sonic 2' };
+function checkApkGame(buf, entries, fileName) {
+  var manifest = entries.filter(function (e) { return e.name === 'AndroidManifest.xml'; })[0];
+  if (!GAME.apkPackage || !manifest || manifest.size > 4 * 1024 * 1024) return Promise.resolve();
+  return readZipEntryData(buf, manifest).then(function (data) {
+    var text = new TextDecoder('utf-16le').decode(data) + new TextDecoder('utf-8').decode(data);
+    var m = text.match(/com\.sega\.sonic[12]/);
+    if (!m || m[0] === GAME.apkPackage) return; // unknown versions are let through
+    throw new Error(fileName + ' is the ' + APK_GAMES[m[0]] + ' app. ' + (GAME.title || document.title) +
+                    ' needs the ' + APK_GAMES[GAME.apkPackage] + ' app instead.');
+  });
+}
+
 function importApk(buf, fileName) {
   var entries = readZipEntries(buf);
   var found = null;
@@ -326,7 +342,9 @@ function importApk(buf, fileName) {
   if (!found) throw new Error(fileName + ' does not contain game data (assets/Data.rsdk.xmf). Is it the official app?');
   if (found.size > ZIP_MAX_FILE) throw new Error('The game data in ' + fileName + ' is too large.');
   setStatus('Copying game data from ' + fileName + '…');
-  return readZipEntryData(buf, found).then(function (data) {
+  return checkApkGame(buf, entries, fileName).then(function () {
+    return readZipEntryData(buf, found);
+  }).then(function (data) {
     FS.writeFile(GAME_DIR + '/' + found.name.slice('assets/'.length), data);
   });
 }
