@@ -12,6 +12,8 @@ bool GetPublicAliasSaveRAMIndex(const char *name, int *index);
 bool WebTouch_CheckRect(int x1, int y1, int x2, int y2, int *result);
 // FUNC_DRAWSPRITESCREENFX: returns true if the engine drew (or hid) this frame instead of the script
 bool WebTouch_DrawFrame(Entity *entity, int frameID, int sheetID);
+// After ProcessInput(): turns taps into presses on screens the game's touch controls don't reach
+void WebTouch_ProcessMenus();
 #endif
 
 #endif

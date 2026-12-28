@@ -152,6 +152,41 @@ bool WebTouch_CheckRect(int x1, int y1, int x2, int y2, int *result)
     return true;
 }
 
+// Sonic 2 Absolute's Nick Arcade "Time Over" screen (EHZ NoTitleCard.txt, the "Blank Title Card" object
+// in state 9) offers Restart and Exit, but reads only the controller: the game's touch controls run in
+// the player object, which is paused there, so phones were stuck on it. A tap on the left half of the
+// screen picks Restart, the right half Exit.
+#define NICKARCADE_MENU_STATE 9
+#define NICKARCADE_HIGHLIGHT  14 // object.value14: end.highlight, 0 = Restart, 1 = Exit
+void WebTouch_ProcessMenus()
+{
+    static bool wasTouching = false;
+    bool touching = false;
+    for (int f = 0; f < touches; ++f) touching |= touchDown[f] != 0;
+    bool tapped = touching && !wasTouching;
+    wasTouching = touching;
+    if (!tapped || Engine.gameDeviceType != RETRO_MOBILE)
+        return;
+
+    int type = FindType("BlankTitleCard"); // type names are stored without spaces
+    if (type < 0)
+        return;
+    for (int i = 0; i < ENTITY_COUNT; ++i) {
+        if (objectEntityList[i].type != type || objectEntityList[i].state != NICKARCADE_MENU_STATE)
+            continue;
+        int x = 0;
+        for (int f = 0; f < touches; ++f) {
+            if (touchDown[f])
+                x = touchX[f];
+        }
+        objectEntityList[i].values[NICKARCADE_HIGHLIGHT] = x < SCREEN_CENTERX ? 0 : 1;
+        // The stage rebuilds inputPress from the buttons (CheckKeyPress), so press the A button itself.
+        // setHeld() (not just .press) so the next ProcessInput() sees it held and releases it.
+        inputDevice[INPUT_BUTTONA].setHeld();
+        return;
+    }
+}
+
 // Scaled, alpha-blended copy of a square region of a sprite sheet (nearest neighbour). The engine's
 // own scaled drawing (DrawSpriteAllFX) needs sheets with power-of-two widths, which this one isn't.
 static void DrawButton(Entity *entity, int cx, int cy, int scale, int sprX, int sprY, int sheetID)

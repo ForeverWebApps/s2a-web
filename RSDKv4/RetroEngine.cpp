@@ -556,6 +556,9 @@ void RetroEngine::RunFrame()
 #if !RETRO_USE_ORIGINAL_CODE
         for (int s = 0; s < gameSpeed; ++s) {
             ProcessInput();
+#if RETRO_PLATFORM == RETRO_WEB
+            WebTouch_ProcessMenus();
+#endif
 #endif
 
 #if !RETRO_USE_ORIGINAL_CODE
