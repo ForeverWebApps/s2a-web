@@ -684,7 +684,7 @@ void WriteSettings()
     ini.SetComment("Dev", "DevMenuComment", "Enable this flag to activate dev menu via the ESC key");
     ini.SetBool("Dev", "DevMenu", Engine.devMenu);
 #if RETRO_PLATFORM == RETRO_WEB
-    ini.SetComment("Web", "ScreenWidthComment", "Screen width picked in the game's options on this device (0 = fit the screen)");
+    ini.SetComment("Web", "ScreenWidthComment", "Screen width picked in the game's options on this device (0 = the game's default, -1 = fill the screen)");
     ini.SetInteger("Web", "ScreenWidth", webScreenWidth);
 #endif
     ini.SetComment("Dev", "DebugModeComment",
@@ -1233,15 +1233,26 @@ void SetScreenWidth(int *width, int *unused)
 {
 	if (!width)
 	return;
-	SCREEN_XSIZE_CONFIG = *width;
-	SCREEN_XSIZE        = SCREEN_XSIZE_CONFIG;
 #if RETRO_PLATFORM == RETRO_WEB
-	// Remember the choice: the width is otherwise worked out from the screen at every start
-	webScreenWidth = *width;
+	// Sonic 2 Absolute's Aspect Ratio option cycles 4:3 (320), 16:10 (384) and 16:9 (426) with left and
+	// right. Add Full (fill the screen edge to edge) after 16:9: left 4:3 > 16:10 > 16:9 > Full > 4:3,
+	// right the other way. Its label is the sheet's spare "Unused" frame, redrawn as FULL (Sprite.cpp).
+	int picked = *width;
+	if (webScreenWidth == -1)
+	    picked = inputPress.left ? 320 : 426;
+	else if ((SCREEN_XSIZE == 426 && picked == 320 && inputPress.left) || (SCREEN_XSIZE == 320 && picked == 426 && inputPress.right))
+	    picked = -1;
+	// Remember the choice on this device (settings.ini [Web] ScreenWidth)
+	webScreenWidth      = picked;
+	SCREEN_XSIZE_CONFIG = picked == -1 ? Web_FillScreenWidth() : picked;
+	SCREEN_XSIZE        = SCREEN_XSIZE_CONFIG;
 	ApplyWindowChanges();
 	WriteSettings();
 	Web_RequestSync();
 	return;
+#else
+	SCREEN_XSIZE_CONFIG = *width;
+	SCREEN_XSIZE        = SCREEN_XSIZE_CONFIG;
 #endif
 	ApplyWindowChanges();
 }

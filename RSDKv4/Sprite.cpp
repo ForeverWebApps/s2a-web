@@ -200,6 +200,25 @@ void ReadGifPictureData(int width, int height, bool interlaced, byte *gfxData, i
     }
 }
 
+#if RETRO_PLATFORM == RETRO_WEB
+// Sonic 2 Absolute's options show the sheet's spare "Unused" frame (62x7 at 112,129) for a screen width
+// that isn't 4:3, 16:10 or 16:9. The web port adds Full (fill the screen, see SetScreenWidth), so redraw
+// that frame in memory as FULL, copied from the start of the "Fullscreen" label (39x7 at 308,145).
+static void Web_PatchAspectLabel(int sheetID)
+{
+    GFXSurface *surface = &gfxSurface[sheetID];
+    if (surface->width < 411 || surface->height < 152)
+        return;
+    byte *pixels = &graphicData[surface->dataPosition];
+    for (int y = 0; y < 7; ++y) {
+        byte *dst = &pixels[(129 + y) * surface->width + 112];
+        byte *src = &pixels[(145 + y) * surface->width + 308];
+        for (int x = 0; x < 62; ++x) dst[x] = 0;
+        for (int x = 0; x < 39; ++x) dst[11 + x] = src[x];
+    }
+}
+#endif
+
 int AddGraphicsFile(const char *filePath)
 {
     char sheetPath[0x100];
@@ -219,6 +238,10 @@ int AddGraphicsFile(const char *filePath)
         case 'p': LoadBMPFile(sheetPath, sheetID); break;
         case 'r': LoadPVRFile(sheetPath, sheetID); break;
     }
+#if RETRO_PLATFORM == RETRO_WEB
+    if (StrComp(sheetPath, "Data/Sprites/Menus/MainMenuNewCore.gif"))
+        Web_PatchAspectLabel(sheetID);
+#endif
 
     return sheetID;
 }

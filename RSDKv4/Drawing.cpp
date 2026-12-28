@@ -17,6 +17,29 @@ int CURRENT_DISP_SCREEN = 0;
 int SCREEN_XSIZE_CONFIG = 426;
 #if RETRO_PLATFORM == RETRO_WEB
 int webScreenWidth = 0;
+
+#if RETRO_PLATFORM == RETRO_WEB
+// The width (at 240 lines) that fills the area the page shows the game in, edge to edge (from
+// launcher.js; SDL reports a 0x0 display before the canvas exists). Upstream caps it at 500 (2:1); 20:9
+// and 21:9 phones need more, so allow up to 2.4:1.
+int Web_FillScreenWidth()
+{
+    int w = EM_ASM_INT({ return Module.s1fGameArea ? Module.s1fGameArea().w : window.innerWidth; });
+    int h = EM_ASM_INT({ return Module.s1fGameArea ? Module.s1fGameArea().h : window.innerHeight; });
+    if (w < h) {
+        int t = w;
+        w     = h;
+        h     = t;
+    }
+    int width = h > 0 ? (int)((float)SCREEN_YSIZE * w / h) : DEFAULT_SCREEN_XSIZE;
+    width += width % 2;
+    if (width > WEB_SCREEN_XSIZE_MAX)
+        width = WEB_SCREEN_XSIZE_MAX;
+    if (width < 320) // narrower than 4:3 (e.g. a bad viewport reading)
+        width = 320;
+    return width;
+}
+#endif
 #endif
 int SCREEN_XSIZE        = 426;
 int SCREEN_CENTERX      = 426 / 2;
@@ -94,16 +117,23 @@ int InitRenderDevice()
     Engine.startFullScreen = true;
 #endif
 
+#if RETRO_PLATFORM != RETRO_WEB
     SDL_DisplayMode dm;
-#if RETRO_PLATFORM == RETRO_WEB
-    // SDL reports a 0x0 display before the canvas exists. Use the area the page will show the game in
-    // (the screen minus the notch sides, from launcher.js), so the picture fills it without bars.
-    dm.w = EM_ASM_INT({ return Module.s1fGameArea ? Module.s1fGameArea().w : window.innerWidth; });
-    dm.h = EM_ASM_INT({ return Module.s1fGameArea ? Module.s1fGameArea().h : window.innerHeight; });
-#else
     SDL_GetDesktopDisplayMode(0, &dm);
 #endif
 
+#if RETRO_PLATFORM == RETRO_WEB
+    SCREEN_XSIZE = Web_FillScreenWidth();
+    // The width comes from this device's screen, not settings.ini's [Window] ScreenWidth (which may come
+    // from a PC install): the width picked in the game's options on this device ([Web] ScreenWidth, -1 =
+    // fill the screen), else the game's default from games.json (Sonic 2 Absolute starts at 16:9), else fill.
+    int pickedWidth = webScreenWidth;
+    if (!pickedWidth)
+        pickedWidth = EM_ASM_INT({ return Module.s1fDefaultScreenWidth | 0; });
+    if (pickedWidth >= 320 && pickedWidth <= WEB_SCREEN_XSIZE_MAX)
+        SCREEN_XSIZE = pickedWidth + (pickedWidth % 2);
+    SCREEN_XSIZE_CONFIG = SCREEN_XSIZE;
+#else
     bool landscape = dm.h < dm.w;
     int h          = landscape ? dm.w : dm.h;
     int w          = landscape ? dm.h : dm.w;
@@ -112,23 +142,8 @@ int InitRenderDevice()
     if (SCREEN_XSIZE % 2)
         ++SCREEN_XSIZE;
 
-#if RETRO_PLATFORM == RETRO_WEB
-    // Upstream caps the width at 500 (about 2:1), which leaves bars on today's 20:9 and 21:9 phones.
-    // Allow up to 2.4:1 so the picture is as wide as the screen, without stretching.
-    if (SCREEN_XSIZE >= WEB_SCREEN_XSIZE_MAX)
-        SCREEN_XSIZE = WEB_SCREEN_XSIZE_MAX;
-#else
     if (SCREEN_XSIZE >= 500)
         SCREEN_XSIZE = 500;
-#endif
-#if RETRO_PLATFORM == RETRO_WEB
-    if (SCREEN_XSIZE < 320) // narrower than 4:3 (e.g. a bad viewport reading)
-        SCREEN_XSIZE = 320;
-    // The width comes from this device's screen, not settings.ini's [Window] ScreenWidth (which may come
-    // from a PC install), unless the player picked a width in the game's options on this device
-    if (webScreenWidth >= 320 && webScreenWidth <= WEB_SCREEN_XSIZE_MAX)
-        SCREEN_XSIZE = webScreenWidth + (webScreenWidth % 2);
-    SCREEN_XSIZE_CONFIG = SCREEN_XSIZE;
 #endif
 #endif
 

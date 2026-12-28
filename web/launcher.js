@@ -452,8 +452,9 @@ function importSave(file) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Screen width. The game fits its width to the screen unless the player picks one in its options,
-// which the engine keeps in settings.ini as [Web] ScreenWidth (0 = fit the screen).
+// Screen width. The game starts at its default from games.json (Sonic 2 Absolute: 16:9), else fills the
+// screen, unless the player picks one in its options, which the engine keeps in settings.ini as
+// [Web] ScreenWidth (0 = the default, -1 = fill the screen).
 
 function pickedScreenWidth() {
   if (!fileExists('settings.ini')) return 0;
@@ -461,7 +462,7 @@ function pickedScreenWidth() {
   FS.readFile(GAME_DIR + '/settings.ini', { encoding: 'utf8' }).split(/\r?\n/).forEach(function (line) {
     var sec = /^\s*\[(.*)\]\s*$/.exec(line);
     if (sec) { section = sec[1].toLowerCase(); return; }
-    var m = /^\s*ScreenWidth\s*=\s*(\d+)/i.exec(line);
+    var m = /^\s*ScreenWidth\s*=\s*(-?\d+)/i.exec(line);
     if (section === 'web' && m) width = parseInt(m[1], 10);
   });
   return width;
@@ -469,7 +470,7 @@ function pickedScreenWidth() {
 
 function refreshWidthTools() {
   var w = pickedScreenWidth();
-  $('widthTools').hidden = !w;
+  $('widthTools').hidden = !(w > 0);
   $('widthText').textContent = 'Set to ' + w + ' in the game\'s options. Fit to screen fills your whole screen again.';
 }
 
@@ -478,7 +479,7 @@ function fitScreenWidth() {
   var text = FS.readFile(p, { encoding: 'utf8' }).split(/\r?\n/).map(function (line) {
     var sec = /^\s*\[(.*)\]\s*$/.exec(line);
     if (sec) section = sec[1].toLowerCase();
-    else if (section === 'web' && /^\s*ScreenWidth\s*=/i.test(line)) return 'ScreenWidth=0';
+    else if (section === 'web' && /^\s*ScreenWidth\s*=/i.test(line)) return 'ScreenWidth=-1';
     return line;
   }).join('\r\n');
   FS.writeFile(p, text);
@@ -931,6 +932,7 @@ var Module = {
     });
   },
   s1fDataCheckFile: GAME.dataCheckFile || '',
+  s1fDefaultScreenWidth: GAME.defaultScreenWidth || 0,
   s1fOnWrongData: onWrongData,
   s1fOnStartFailed: function () {
     fail('The game data could not be loaded. Choose your game files again with "Manage game files".');

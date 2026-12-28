@@ -2,6 +2,14 @@
   "_comment": "Player-facing changes, newest first, shown on each game's instructions page. Version numbers are the port version (web/VERSION + commit count, see build.sh). Add an entry for every deploy that changes something players notice. 'games' limits an entry to some games (ids from games.json); without it, it shows for all.",
   "entries": [
     {
+      "version": "1.0.44",
+      "date": "2026-12-28",
+      "games": ["s2a"],
+      "notes": [
+        "The game starts at 16:9 again. To fill the whole screen, open Options > Display and set Aspect Ratio to the new Full setting. Your choice is kept after a restart."
+      ]
+    },
+    {
       "version": "1.0.43",
       "date": "2026-12-28",
       "notes": [
