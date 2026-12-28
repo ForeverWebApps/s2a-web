@@ -131,7 +131,7 @@ int InitRenderDevice()
     if (!pickedWidth)
         pickedWidth = EM_ASM_INT({ return Module.s1fDefaultScreenWidth | 0; });
     if (pickedWidth >= 320 && pickedWidth <= WEB_SCREEN_XSIZE_MAX)
-        SCREEN_XSIZE = pickedWidth + (pickedWidth % 2);
+        SCREEN_XSIZE = pickedWidth; // exact: the games' menus compare it (Sonic 1 Forever's 21:9 is 489)
     SCREEN_XSIZE_CONFIG = SCREEN_XSIZE;
 #else
     bool landscape = dm.h < dm.w;

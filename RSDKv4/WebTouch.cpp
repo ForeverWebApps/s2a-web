@@ -131,6 +131,21 @@ static PadButton ScriptRectButton(int x1, int y1, int x2, int y2)
     return PAD_NONE;
 }
 
+// Sonic 2 Absolute's pause menu draws Resume/Restart/Exit in a 106-wide panel at the right edge of the
+// screen, but its touch rectangles are screen.xcenter + 120..200, which only match at 16:9 (426 wide).
+// At other widths (e.g. Full) the taps miss, so move them to the same place relative to the right edge.
+void WebTouch_AdjustScriptRect(int *x1, int *x2)
+{
+    if (SCREEN_CENTERX == 213 || *x1 != SCREEN_CENTERX + 120 || *x2 != SCREEN_CENTERX + 200)
+        return;
+    int pauseType = FindType("PauseMenu");
+    if (pauseType <= 0 || objectEntityList[objectEntityPos].type != pauseType)
+        return;
+    int shift = SCREEN_CENTERX - 213;
+    *x1 += shift;
+    *x2 += shift;
+}
+
 bool WebTouch_CheckRect(int x1, int y1, int x2, int y2, int *result)
 {
     PadButton button = ScriptRectButton(x1, y1, x2, y2);

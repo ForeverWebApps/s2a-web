@@ -67,6 +67,9 @@ enum TextMenuAlignments {
 };
 
 extern TextMenu gameMenu[TEXTMENU_COUNT];
+#if RETRO_PLATFORM == RETRO_WEB
+void Web_UpdateAspectLabel();
+#endif
 extern int textMenuSurfaceNo;
 
 extern char playerListText[0x80][0x20];

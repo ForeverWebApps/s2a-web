@@ -5082,6 +5082,7 @@ void ProcessScript(int scriptCodePtr, int jumpTablePtr, byte scriptEvent)
                 addDebugHitbox(H_TYPE_FINGER, NULL, scriptEng.operands[0], scriptEng.operands[1], scriptEng.operands[2], scriptEng.operands[3]);
 #endif
 #if RETRO_PLATFORM == RETRO_WEB
+                WebTouch_AdjustScriptRect(&scriptEng.operands[0], &scriptEng.operands[2]);
                 if (WebTouch_CheckRect(scriptEng.operands[0], scriptEng.operands[1], scriptEng.operands[2], scriptEng.operands[3],
                                        &scriptEng.checkResult))
                     break;

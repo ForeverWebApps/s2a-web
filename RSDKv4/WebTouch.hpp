@@ -10,6 +10,7 @@ bool GetPublicAliasSaveRAMIndex(const char *name, int *index);
 #if RETRO_PLATFORM == RETRO_WEB
 // FUNC_CHECKTOUCHRECT: returns true and sets *result if this rect is one of the pad's buttons
 bool WebTouch_CheckRect(int x1, int y1, int x2, int y2, int *result);
+void WebTouch_AdjustScriptRect(int *x1, int *x2);
 // FUNC_DRAWSPRITESCREENFX: returns true if the engine drew (or hid) this frame instead of the script
 bool WebTouch_DrawFrame(Entity *entity, int frameID, int sheetID);
 // After ProcessInput(): turns taps into presses on screens the game's touch controls don't reach

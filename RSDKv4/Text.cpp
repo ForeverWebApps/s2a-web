@@ -1,4 +1,7 @@
 #include "RetroEngine.hpp"
+#if RETRO_PLATFORM == RETRO_WEB
+#include <emscripten.h>
+#endif
 
 TextMenu gameMenu[TEXTMENU_COUNT];
 int textMenuSurfaceNo = 0;
@@ -250,8 +253,77 @@ void LoadTextFile(TextMenu *menu, const char *filePath, byte mapCode)
 
         menu->rowCount++;
         CloseFile();
+#if RETRO_PLATFORM == RETRO_WEB
+        Web_UpdateAspectLabel();
+#endif
     }
 }
+
+#if RETRO_PLATFORM == RETRO_WEB
+// Sonic 1 Forever's options show the Aspect Ratio value from its text (Strings/EN/Display.txt, row
+// "0001|ASPECT RATIO|...|4 : 3|16 : 10|16 : 9|21 : 9") by the current width, and any other width shows
+// the first value. Full (see SetScreenWidth) is another width, so while it's picked, show FULL there.
+// games.json "aspectFull": {"label": "4 : 3"} names that first value; Sonic 2 Absolute has a sprite instead.
+void Web_UpdateAspectLabel()
+{
+    char label[0x20];
+    EM_ASM({
+        var a = Module.s1fAspectFull;
+        stringToUTF8((a && a.label) || '', $0, $1);
+    }, label, (int)sizeof(label));
+    if (!label[0])
+        return;
+    const char *full = "FULL";
+    const char *want = webScreenWidth == -1 ? full : label;
+
+    for (int m = 0; m < TEXTMENU_COUNT; ++m) {
+        TextMenu *menu = &gameMenu[m];
+        for (int r = 0; r < menu->rowCount; ++r) {
+            ushort *row = &menu->textData[menu->entryStart[r]];
+            int size    = menu->entrySize[r];
+            if (size < 5 || row[0] != '0' || row[1] != '0' || row[2] != '0' || row[3] != '1' || row[4] != '|')
+                continue;
+            // the first value is the 4th field (after 3 pipes)
+            int start = -1, pipes = 0;
+            for (int i = 0; i < size; ++i) {
+                if (row[i] == '|' && ++pipes == 3) {
+                    start = i + 1;
+                    break;
+                }
+            }
+            if (start < 0)
+                continue;
+            int end = start;
+            while (end < size && row[end] != '|') ++end;
+
+            // only swap between the original first value and FULL
+            int len = end - start;
+            bool isLabel = len == StrLength(label), isFull = len == StrLength(full);
+            for (int i = 0; i < len && (isLabel || isFull); ++i) {
+                if (isLabel && row[start + i] != (byte)label[i])
+                    isLabel = false;
+                if (isFull && row[start + i] != (byte)full[i])
+                    isFull = false;
+            }
+            if (!isLabel && !isFull)
+                continue;
+            if ((want == full) == isFull)
+                continue;
+
+            int newLen = StrLength(want);
+            int delta  = newLen - len;
+            int from   = menu->entryStart[r] + end; // first character after the value
+            if (menu->textDataPos + delta > TEXTDATA_COUNT)
+                continue;
+            memmove(&menu->textData[from + delta], &menu->textData[from], (menu->textDataPos - from) * sizeof(ushort));
+            for (int i = 0; i < newLen; ++i) menu->textData[menu->entryStart[r] + start + i] = (byte)want[i];
+            menu->textDataPos += delta;
+            menu->entrySize[r] += delta;
+            for (int n = r + 1; n < menu->rowCount; ++n) menu->entryStart[n] += delta;
+        }
+    }
+}
+#endif
 void SetupTextMenu(TextMenu *menu, int rowCount)
 {
     menu->textDataPos = 0;

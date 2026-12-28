@@ -1,4 +1,7 @@
 #include "RetroEngine.hpp"
+#if RETRO_PLATFORM == RETRO_WEB
+#include <emscripten.h>
+#endif
 
 // Your guess is as good as mine
 #if RETRO_PLATFORM == RETRO_SWITCH
@@ -1234,18 +1237,26 @@ void SetScreenWidth(int *width, int *unused)
 	if (!width)
 	return;
 #if RETRO_PLATFORM == RETRO_WEB
-	// Sonic 2 Absolute's Aspect Ratio option cycles 4:3 (320), 16:10 (384) and 16:9 (426) with left and
-	// right. Add Full (fill the screen edge to edge) after 16:9: left 4:3 > 16:10 > 16:9 > Full > 4:3,
-	// right the other way. Its label is the sheet's spare "Unused" frame, redrawn as FULL (Sprite.cpp).
-	int picked = *width;
-	if (webScreenWidth == -1)
-	    picked = inputPress.left ? 320 : 426;
-	else if ((SCREEN_XSIZE == 426 && picked == 320 && inputPress.left) || (SCREEN_XSIZE == 320 && picked == 426 && inputPress.right))
-	    picked = -1;
+	// The games' Aspect Ratio options cycle fixed widths with left and right (Sonic 2 Absolute: 320, 384,
+	// 426; Sonic 1 Forever: 320, 384, 426, 489). Add Full (fill the screen edge to edge) after the widest:
+	// games.json "aspectFull" names the widest width and the key that steps to wider sizes. Going wider
+	// from the widest (which the script wraps to 320) gives Full, and going wider again gives 320.
+	int widest    = EM_ASM_INT({ var a = Module.s1fAspectFull; return a ? a.widest | 0 : 0; });
+	int widerLeft = EM_ASM_INT({ var a = Module.s1fAspectFull; return a && a.widerKey === 'left' ? 1 : 0; });
+	bool wider    = widerLeft ? inputPress.left : inputPress.right;
+	bool narrower = widerLeft ? inputPress.right : inputPress.left;
+	int picked    = *width;
+	if (widest) {
+	    if (webScreenWidth == -1)
+	        picked = wider ? 320 : widest;
+	    else if ((SCREEN_XSIZE == widest && picked == 320 && wider) || (SCREEN_XSIZE == 320 && picked == widest && narrower))
+	        picked = -1;
+	}
 	// Remember the choice on this device (settings.ini [Web] ScreenWidth)
 	webScreenWidth      = picked;
 	SCREEN_XSIZE_CONFIG = picked == -1 ? Web_FillScreenWidth() : picked;
 	SCREEN_XSIZE        = SCREEN_XSIZE_CONFIG;
+	Web_UpdateAspectLabel();
 	ApplyWindowChanges();
 	WriteSettings();
 	Web_RequestSync();

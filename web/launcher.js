@@ -452,8 +452,7 @@ function importSave(file) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Screen width. The game starts at its default from games.json (Sonic 2 Absolute: 16:9), else fills the
-// screen, unless the player picks one in its options, which the engine keeps in settings.ini as
+// Screen width. The game starts at its default from games.json (16:9), else fills the screen, unless the player picks one in its options, which the engine keeps in settings.ini as
 // [Web] ScreenWidth (0 = the default, -1 = fill the screen).
 
 function pickedScreenWidth() {
@@ -933,6 +932,7 @@ var Module = {
   },
   s1fDataCheckFile: GAME.dataCheckFile || '',
   s1fDefaultScreenWidth: GAME.defaultScreenWidth || 0,
+  s1fAspectFull: GAME.aspectFull || null,
   s1fOnWrongData: onWrongData,
   s1fOnStartFailed: function () {
     fail('The game data could not be loaded. Choose your game files again with "Manage game files".');
